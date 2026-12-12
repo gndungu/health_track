@@ -1,0 +1,37 @@
+# One command runs the API and PostgreSQL:  docker compose up --build
+# Before using this anywhere public, change JWT_SECRET and the database password.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: healthtrack
+      POSTGRES_PASSWORD: healthtrack
+      POSTGRES_DB: healthtrack
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthtrack"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_URL: postgres://healthtrack:healthtrack@db:5432/healthtrack
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      # Fill these in to send real reset emails:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-HealthTrack <no-reply@localhost>}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
