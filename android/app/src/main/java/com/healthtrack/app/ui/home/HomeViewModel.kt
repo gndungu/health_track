@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.healthtrack.app.data.local.ActivityEntity
 import com.healthtrack.app.data.local.BloodPressureEntity
 import com.healthtrack.app.data.local.GlucoseEntity
+import com.healthtrack.app.data.local.Hba1cEntity
 import com.healthtrack.app.data.repository.HealthRepository
 import com.healthtrack.app.data.session.GUEST_USER_ID
 import com.healthtrack.app.data.session.SessionManager
@@ -36,6 +37,10 @@ data class HomeState(
     val latestBp: BloodPressureEntity? = null,
     val todayGlucoseCount: Int = 0,
     val todayActivities: List<ActivityEntity> = emptyList(),
+    val latestHba1c: Hba1cEntity? = null,
+    /** Average of the user's blood sugar readings over the last 90 days (mg/dL), and how many there were. */
+    val glucose90Avg: Double? = null,
+    val glucose90Count: Int = 0,
     val pending: Int = 0,
     val syncStatus: SyncStatus = SyncStatus.IDLE,
 ) {
@@ -67,8 +72,17 @@ class HomeViewModel @Inject constructor(
             repo.activitiesInRange(u.id, from, to),
         ) { g, b, todayG, acts -> HomeState(u, latestGlucose = g, latestBp = b, todayGlucoseCount = todayG.size, todayActivities = acts) }
 
-        combine(readings, session.observeTargets(u.id), repo.pendingCount(u.id), sync.observeStatus()) { s, t, p, st ->
-            s.copy(targets = t, pending = p, syncStatus = st)
+        // HbA1c reflects about 3 months, so compare it with the last 90 days of readings.
+        val from90 = Dates.startOfDay(today.minusDays(89))
+        val a1c = combine(repo.latestHba1c(u.id), repo.glucoseInRange(u.id, from90, to)) { latest, g90 ->
+            Triple(latest, g90.takeIf { it.isNotEmpty() }?.map { it.valueMgdl }?.average(), g90.size)
+        }
+
+        combine(readings, a1c, session.observeTargets(u.id), repo.pendingCount(u.id), sync.observeStatus()) { s, a, t, p, st ->
+            s.copy(
+                latestHba1c = a.first, glucose90Avg = a.second, glucose90Count = a.third,
+                targets = t, pending = p, syncStatus = st,
+            )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 

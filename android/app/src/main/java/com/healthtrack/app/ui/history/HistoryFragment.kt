@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentHistoryBinding
 import com.healthtrack.app.databinding.ItemHistoryBinding
+import com.healthtrack.app.domain.A1cMath
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
 import com.healthtrack.app.ui.common.BindingFragment
@@ -41,6 +42,7 @@ class HistoryFragment : BindingFragment<FragmentHistoryBinding>() {
                 is HistoryItem.Glucose -> R.id.glucoseEntryFragment
                 is HistoryItem.Bp -> R.id.bpEntryFragment
                 is HistoryItem.Activity -> R.id.activityEntryFragment
+                is HistoryItem.Hba1c -> R.id.hba1cEntryFragment
             }
             findNavController().navigate(dest, bundleOf("id" to item.id))
         }
@@ -120,6 +122,12 @@ private class HistoryAdapter(
                 listOfNotNull(item.km?.let { "%.1f km".format(it) }, "${item.kcal} kcal").joinToString(" · "),
                 item.note,
             ).also { b.badge.root.bindLevel(null) }
+            is HistoryItem.Hba1c -> Row(
+                R.drawable.ic_lab, R.color.hba1c,
+                "HbA1c ${A1cMath.describe(item.percent)}",
+                "≈ average ${HealthMath.format(A1cMath.eagMgdl(item.percent), unit)} ${unit.label}",
+                item.note,
+            ).also { b.badge.root.bindLevel(item.level) }
         }
         b.ivIcon.setImageResource(icon)
         b.ivIcon.setColorFilter(ContextCompat.getColor(ctx, color))

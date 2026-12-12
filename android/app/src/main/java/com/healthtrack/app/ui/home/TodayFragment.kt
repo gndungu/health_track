@@ -12,6 +12,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.color.MaterialColors
 import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentTodayBinding
+import com.healthtrack.app.domain.A1cMath
 import com.healthtrack.app.domain.ActivityType
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
@@ -38,6 +39,7 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
             btnAddGlucose.setOnClickListener { findNavController().navigate(R.id.glucoseEntryFragment) }
             btnAddBp.setOnClickListener { findNavController().navigate(R.id.bpEntryFragment) }
             btnAddActivity.setOnClickListener { findNavController().navigate(R.id.activityEntryFragment) }
+            btnAddHba1c.setOnClickListener { findNavController().navigate(R.id.hba1cEntryFragment) }
             btnGuestRegister.setOnClickListener { openAccountScreen(register = true) }
             btnGuestLogin.setOnClickListener { openAccountScreen(register = false) }
             toolbar.setOnMenuItemClickListener { item ->
@@ -89,6 +91,20 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
             tvGlucoseCount.text = "${s.todayGlucoseCount} reading(s) today"
         }
 
+        // HbA1c, linked to blood sugar both ways
+        val a = s.latestHba1c
+        tvA1cEmpty.isVisible = a == null
+        a1cContent.isVisible = a != null
+        if (a != null) {
+            tvA1cValue.text = A1cMath.format(a.percent)
+            tvA1cUnit.text = "%  ·  ${Math.round(A1cMath.percentToMmolMol(a.percent))} mmol/mol"
+            badgeA1c.root.bindLevel(s.targets.hba1cLevel(a.percent))
+            tvA1cMeta.text = "Lab test · ${Dates.day(Dates.toLocalDate(a.measuredAt))}"
+            tvA1cEag.text = "Matches an average blood sugar of about " +
+                "${HealthMath.format(A1cMath.eagMgdl(a.percent), unit)} ${unit.label}."
+        }
+        tvA1cEstimate.text = a1cEstimateText(s, unit)
+
         // Blood pressure
         val b = s.latestBp
         tvBpEmpty.isVisible = b == null
@@ -111,5 +127,25 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
             "${ActivityType.from(it.type).label} ${it.durationMinutes} min"
         }
         Unit
+    }
+
+    /** Estimated A1c from the user's own readings, compared with the latest lab result when there is one. */
+    private fun a1cEstimateText(s: HomeState, unit: GlucoseUnit): String {
+        val avg = s.glucose90Avg
+        if (avg == null || s.glucose90Count < A1cMath.MIN_READINGS_FOR_ESTIMATE) {
+            return "Log at least ${A1cMath.MIN_READINGS_FOR_ESTIMATE} blood sugar readings to see an estimated HbA1c " +
+                "from your own readings (${s.glucose90Count} in the last 90 days so far)."
+        }
+        val est = A1cMath.a1cFromAverage(avg)
+        val base = "Your ${s.glucose90Count} readings from the last 90 days average " +
+            "${HealthMath.format(avg, unit)} ${unit.label}, which suggests an HbA1c of about ${A1cMath.format(est)}%."
+        val lab = s.latestHba1c ?: return "$base This is a rough guide. Only a lab test gives your real HbA1c."
+        val diff = est - lab.percent
+        val compare = when {
+            kotlin.math.abs(diff) < 0.5 -> "That is close to your lab result."
+            diff > 0 -> "That is higher than your lab result. Readings taken mostly after meals can push the average up."
+            else -> "That is lower than your lab result. Readings taken mostly when fasting can pull the average down."
+        }
+        return "$base $compare"
     }
 }

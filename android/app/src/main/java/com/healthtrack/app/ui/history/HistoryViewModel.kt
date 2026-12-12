@@ -37,6 +37,8 @@ sealed interface HistoryItem {
                   val sys: Int, val dia: Int, val pulse: Int?, val note: String?, val level: Level) : HistoryItem
     data class Activity(override val id: String, override val time: Long, override val pending: Boolean,
                         val type: ActivityType, val minutes: Int, val km: Double?, val kcal: Int, val note: String?) : HistoryItem
+    data class Hba1c(override val id: String, override val time: Long, override val pending: Boolean,
+                     val percent: Double, val note: String?, val level: Level) : HistoryItem
 }
 
 data class HistoryState(
@@ -73,8 +75,9 @@ class HistoryViewModel @Inject constructor(
                 repo.glucoseInRange(u.id, from, to),
                 repo.bpInRange(u.id, from, to),
                 repo.activitiesInRange(u.id, from, to),
+                repo.hba1cInRange(u.id, from, to),
                 session.observeTargets(u.id),
-            ) { g, b, a, t: Targets ->
+            ) { g, b, a, h, t: Targets ->
                 val items = g.map {
                     HistoryItem.Glucose(it.id, it.measuredAt, it.pendingSync, it.valueMgdl,
                         GlucoseContext.from(it.context), it.note, t.glucoseLevel(it.valueMgdl))
@@ -84,6 +87,8 @@ class HistoryViewModel @Inject constructor(
                 } + a.map {
                     HistoryItem.Activity(it.id, it.performedAt, it.pendingSync, ActivityType.from(it.type),
                         it.durationMinutes, it.distanceKm, it.caloriesBurned, it.note)
+                } + h.map {
+                    HistoryItem.Hba1c(it.id, it.measuredAt, it.pendingSync, it.percent, it.note, t.hba1cLevel(it.percent))
                 }
                 HistoryState(d, u.glucoseUnit, items.sortedByDescending { it.time }, isGuest = u.id == GUEST_USER_ID)
             }
