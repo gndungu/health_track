@@ -24,9 +24,10 @@ abstract class BaseChartView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
-    protected val density = resources.displayMetrics.density
-    protected val leftAxis = 40 * density
-    protected val bottomAxis = 22 * density
+    /** Pixels per dp. Not named "density": inside Canvas extensions that would mean Canvas.density (screen DPI). */
+    protected val dp = resources.displayMetrics.density
+    protected val leftAxis = 40 * dp
+    protected val bottomAxis = 22 * dp
 
     protected val axisText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, resources.displayMetrics)
@@ -38,6 +39,10 @@ abstract class BaseChartView @JvmOverloads constructor(
     }
 
     protected var labels: List<String> = emptyList()
+
+    // The view's size. Plain width/height inside Canvas extensions would mean the canvas's size.
+    protected val viewWidth get() = this@BaseChartView.width.toFloat()
+    protected val viewHeight get() = this@BaseChartView.height.toFloat()
 
     protected fun niceRange(min: Float, max: Float): Pair<Float, Float> {
         val span = (max - min).coerceAtLeast(1f)
@@ -57,10 +62,10 @@ abstract class BaseChartView @JvmOverloads constructor(
         for (k in 0..3) {
             val v = lo + (hi - lo) * k / 3
             val y = plotH - plotH * k / 3
-            drawLine(leftAxis, y, width.toFloat(), y, gridPaint)
+            drawLine(leftAxis, y, viewWidth, y, gridPaint)
             val text = if (hi - lo < 10) "%.1f".format(v) else v.toInt().toString()
             val tw = axisText.measureText(text)
-            drawText(text, leftAxis - tw - 6 * density, y + axisText.textSize / 3, axisText)
+            drawText(text, leftAxis - tw - 6 * dp, y + axisText.textSize / 3, axisText)
         }
     }
 
@@ -73,8 +78,8 @@ abstract class BaseChartView @JvmOverloads constructor(
             if (i % every != 0 && !isLast) return@forEachIndexed
             if (!isLast && labels.lastIndex - i < every / 2) return@forEachIndexed
             val tw = axisText.measureText(label)
-            val cx = (x(i) - tw / 2).coerceIn(0f, width - tw)
-            drawText(label, cx, height - 4 * density, axisText)
+            val cx = (x(i) - tw / 2).coerceIn(0f, viewWidth - tw)
+            drawText(label, cx, viewHeight - 4 * dp, axisText)
         }
     }
 }
@@ -89,15 +94,15 @@ class LineChartView @JvmOverloads constructor(
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2.5f * density
+        strokeWidth = 2.5f * dp
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val refPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.5f * density
-        pathEffect = DashPathEffect(floatArrayOf(6 * density, 5 * density), 0f)
+        strokeWidth = 1.5f * dp
+        pathEffect = DashPathEffect(floatArrayOf(6 * dp, 5 * dp), 0f)
     }
 
     fun setData(series: List<LineSeries>, labels: List<String>, refLines: List<RefLine> = emptyList()) {
@@ -128,7 +133,7 @@ class LineChartView @JvmOverloads constructor(
             canvas.drawPath(path, refPaint)
         }
 
-        val radius = (if (n > 40) 1.5f else 3f) * density
+        val radius = (if (n > 40) 1.5f else 3f) * dp
         series.forEach { s ->
             linePaint.color = s.color
             dotPaint.color = s.color
@@ -176,7 +181,7 @@ class BarChartView @JvmOverloads constructor(
         canvas.drawGrid(0f, hi, plotH)
         canvas.drawXLabels { i -> leftAxis + slot * i + slot / 2 }
 
-        val r = 3 * density
+        val r = 3 * dp
         values.forEachIndexed { i, v ->
             if (v <= 0f) return@forEachIndexed
             val h = v / hi * plotH
