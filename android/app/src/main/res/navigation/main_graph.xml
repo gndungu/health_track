@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when a user is logged in. Tab ids must match menu/bottom_nav.xml. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_graph"
+    app:startDestination="@id/todayFragment">
+
+    <fragment
+        android:id="@+id/todayFragment"
+        android:name="com.healthtrack.app.ui.home.TodayFragment"
+        android:label="Today" />
+
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="com.healthtrack.app.ui.history.HistoryFragment"
+        android:label="History" />
+
+    <fragment
+        android:id="@+id/trendsFragment"
+        android:name="com.healthtrack.app.ui.trends.TrendsFragment"
+        android:label="Trends" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.healthtrack.app.ui.settings.SettingsFragment"
+        android:label="Settings" />
+
+    <!-- Entry screens. Pass "id" to edit an existing record; omit it to add a new one. -->
+    <fragment
+        android:id="@+id/glucoseEntryFragment"
+        android:name="com.healthtrack.app.ui.entry.GlucoseEntryFragment"
+        android:label="Blood sugar">
+        <argument
+            android:name="id"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/bpEntryFragment"
+        android:name="com.healthtrack.app.ui.entry.BloodPressureEntryFragment"
+        android:label="Blood pressure">
+        <argument
+            android:name="id"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/activityEntryFragment"
+        android:name="com.healthtrack.app.ui.entry.ActivityEntryFragment"
+        android:label="Activity">
+        <argument
+            android:name="id"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+</navigation>

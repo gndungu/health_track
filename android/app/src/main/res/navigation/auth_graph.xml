@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown when nobody is logged in. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/auth_graph"
+    app:startDestination="@id/loginFragment">
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.healthtrack.app.ui.auth.LoginFragment"
+        android:label="Log in">
+        <action
+            android:id="@+id/toRegister"
+            app:destination="@id/registerFragment" />
+        <action
+            android:id="@+id/toForgot"
+            app:destination="@id/forgotPasswordFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.healthtrack.app.ui.auth.RegisterFragment"
+        android:label="Create account" />
+
+    <fragment
+        android:id="@+id/forgotPasswordFragment"
+        android:name="com.healthtrack.app.ui.auth.ForgotPasswordFragment"
+        android:label="Reset password" />
+</navigation>

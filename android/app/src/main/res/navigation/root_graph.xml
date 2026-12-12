@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Root graph. Starts on a splash screen while the saved session loads; MainActivity
+  then moves to auth_graph (logged out) or main_graph (logged in), clearing the back stack.
+  Keeping both flows in one graph means the back stack can always be restored after
+  Android kills and restarts the app.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_graph"
+    app:startDestination="@id/splashFragment">
+
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.healthtrack.app.ui.SplashFragment"
+        android:label="" />
+
+    <include app:graph="@navigation/auth_graph" />
+    <include app:graph="@navigation/main_graph" />
+</navigation>

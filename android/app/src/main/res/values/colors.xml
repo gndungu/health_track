@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand -->
+    <color name="teal">#0F766E</color>
+    <color name="teal_light">#5EEAD4</color>
+    <color name="teal_container">#CCFBF1</color>
+    <color name="teal_on_container">#042F2E</color>
+
+    <!-- Metric colours (same in light & dark) -->
+    <color name="glucose">#DB2777</color>
+    <color name="pressure">#2563EB</color>
+    <color name="diastolic">#60A5FA</color>
+    <color name="activity">#EA580C</color>
+    <color name="level_high">#DC2626</color>
+    <color name="level_low">#D97706</color>
+    <color name="level_normal">#16A34A</color>
+
+    <!-- Theme surfaces (light) -->
+    <color name="background">#F8FAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#0F172A</color>
+    <color name="on_surface_variant">#64748B</color>
+    <color name="outline">#E2E8F0</color>
+</resources>
