@@ -43,6 +43,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
 
+    /** The previous session state, to tell "just became a guest" apart from "already a guest". */
+    private var lastState: SessionState? = null
+
     private var onTabScreen = false
     private var keyboardOpen = false
 
@@ -74,12 +77,17 @@ class MainActivity : AppCompatActivity() {
                         SessionState.Loading -> Unit // splash screen is showing
                         SessionState.LoggedOut -> enterGraph(R.id.auth_graph)
                         is SessionState.LoggedIn -> enterGraph(R.id.main_graph)
-                        // Guests use the app normally, but may also visit the login/register
-                        // screens to back up their data, so don't pull them out of those.
-                        is SessionState.Guest -> if (!isIn(R.id.main_graph) && !isIn(R.id.auth_graph)) {
-                            enterGraph(R.id.main_graph)
+                        is SessionState.Guest -> {
+                            // Just tapped "Continue without an account" → open the app.
+                            val justStartedGuest = lastState is SessionState.LoggedOut
+                            // Otherwise leave guests where they are: they may have opened the
+                            // login/register screens on purpose to back up their data.
+                            if (justStartedGuest || (!isIn(R.id.main_graph) && !isIn(R.id.auth_graph))) {
+                                enterGraph(R.id.main_graph)
+                            }
                         }
                     }
+                    lastState = state
                 }
             }
         }
