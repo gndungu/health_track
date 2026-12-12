@@ -12,8 +12,11 @@ import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentActivityEntryBinding
 import com.healthtrack.app.databinding.FragmentBpEntryBinding
 import com.healthtrack.app.databinding.FragmentGlucoseEntryBinding
+import com.healthtrack.app.databinding.FragmentHba1cEntryBinding
 import com.healthtrack.app.domain.ActivityType
+import com.healthtrack.app.domain.A1cMath
 import com.healthtrack.app.domain.GlucoseContext
+import com.healthtrack.app.domain.HealthMath
 import com.healthtrack.app.ui.common.BindingFragment
 import com.healthtrack.app.ui.common.bindDateTime
 import com.healthtrack.app.ui.common.collectWhileStarted
@@ -51,6 +54,7 @@ private fun BindingFragment<*>.renderMode(toolbar: MaterialToolbar, isEdit: Bool
 private fun destinationIdOf(f: BindingFragment<*>): Int = when (f) {
     is GlucoseEntryFragment -> R.id.glucoseEntryFragment
     is BloodPressureEntryFragment -> R.id.bpEntryFragment
+    is Hba1cEntryFragment -> R.id.hba1cEntryFragment
     else -> R.id.activityEntryFragment
 }
 
@@ -171,6 +175,50 @@ class ActivityEntryFragment : BindingFragment<FragmentActivityEntryBinding>() {
                 bindDateTime(dateTime, s.time, vm::onTime)
                 tvError.showMessage(s.error)
                 etNote.setTextIfDifferent(s.note)
+            }
+        }
+    }
+}
+
+// ======================= HbA1c =======================
+
+@AndroidEntryPoint
+class Hba1cEntryFragment : BindingFragment<FragmentHba1cEntryBinding>() {
+
+    private val vm: Hba1cEntryViewModel by viewModels()
+
+    override fun inflateBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentHba1cEntryBinding.inflate(inflater, container, false)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        with(binding) {
+            setUpEntryToolbar(toolbar, vm::save, vm::delete)
+            btnSave.setOnClickListener { vm.save() }
+            chipsUnit.setupChoices(A1cInputUnit.entries, { it.label }, vm::onInputUnit)
+            etValue.onDecimalChanged(vm::onValue)
+            etNote.onTextChanged(vm::onNote)
+        }
+
+        collectWhileStarted(vm.state) { s ->
+            with(binding) {
+                renderMode(toolbar, s.isEdit, "HbA1c", s.done)
+                chipsUnit.selectChoice(s.inputUnit)
+                tilValue.suffixText = s.inputUnit.suffix
+                etValue.setTextIfDifferent(s.value)
+                tilValue.error = s.valueError
+                bindDateTime(dateTime, s.time, vm::onTime)
+                tvError.showMessage(s.error)
+                etNote.setTextIfDifferent(s.note)
+
+                // The link to blood sugar: what this HbA1c means as an everyday average.
+                val p = s.percent?.takeIf { it in 3.0..20.0 }
+                tvEag.showMessage(p?.let {
+                    val eag = HealthMath.format(A1cMath.eagMgdl(it), s.glucoseUnit)
+                    val other = if (s.inputUnit == A1cInputUnit.PERCENT)
+                        "${Math.round(A1cMath.percentToMmolMol(it))} mmol/mol" else "${A1cMath.format(it)}%"
+                    "$other. An HbA1c of ${A1cMath.format(it)}% matches an average blood sugar of about " +
+                        "$eag ${s.glucoseUnit.label} over the last 2–3 months."
+                })
             }
         }
     }

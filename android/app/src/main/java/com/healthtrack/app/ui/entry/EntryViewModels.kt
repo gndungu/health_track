@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.healthtrack.app.data.repository.HealthRepository
 import com.healthtrack.app.data.session.SessionManager
+import com.healthtrack.app.domain.A1cMath
 import com.healthtrack.app.domain.ActivityType
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
@@ -270,6 +271,100 @@ class ActivityEntryViewModel @Inject constructor(
         val target = id ?: return
         viewModelScope.launch {
             repo.deleteActivity(target)
+            _state.update { it.copy(done = true) }
+        }
+    }
+}
+
+// ======================= HbA1c =======================
+
+/** The unit printed on the lab report. Values are always saved as a percentage. */
+enum class A1cInputUnit(val label: String, val suffix: String) {
+    PERCENT("%", "%"),
+    MMOL_MOL("mmol/mol", "mmol/mol"),
+}
+
+data class Hba1cForm(
+    val isEdit: Boolean = false,
+    val inputUnit: A1cInputUnit = A1cInputUnit.PERCENT,
+    val value: String = "",
+    val glucoseUnit: GlucoseUnit = GlucoseUnit.MG_DL,
+    val time: Long = System.currentTimeMillis(),
+    val note: String = "",
+    val valueError: String? = null,
+    val error: String? = null,
+    val done: Boolean = false,
+) {
+    /** The entered value as a percentage, or null if it isn't a number yet. */
+    val percent: Double? get() = value.toDoubleOrNull()?.let {
+        if (inputUnit == A1cInputUnit.MMOL_MOL) A1cMath.mmolMolToPercent(it) else it
+    }
+}
+
+@HiltViewModel
+class Hba1cEntryViewModel @Inject constructor(
+    savedState: SavedStateHandle,
+    private val repo: HealthRepository,
+    private val session: SessionManager,
+) : ViewModel() {
+    private val id: String? = savedState["id"]
+    private val _state = MutableStateFlow(Hba1cForm(isEdit = id != null))
+    val state: StateFlow<Hba1cForm> = _state
+
+    init {
+        viewModelScope.launch {
+            val unit = session.currentUser()?.glucoseUnit ?: GlucoseUnit.MG_DL
+            _state.update { it.copy(glucoseUnit = unit) }
+            id?.let { repo.getHba1c(it) }?.let { e ->
+                _state.update {
+                    it.copy(value = A1cMath.format(e.percent), time = e.measuredAt, note = e.note.orEmpty())
+                }
+            }
+        }
+    }
+
+    fun onValue(v: String) = _state.update { it.copy(value = v, valueError = null) }
+
+    /** Switching units converts what was typed, so the meaning stays the same. */
+    fun onInputUnit(u: A1cInputUnit) = _state.update { s ->
+        if (s.inputUnit == u) return@update s
+        val p = s.percent
+        val converted = when {
+            p == null -> s.value
+            u == A1cInputUnit.MMOL_MOL -> Math.round(A1cMath.percentToMmolMol(p)).toString()
+            else -> A1cMath.format(p)
+        }
+        s.copy(inputUnit = u, value = converted, valueError = null)
+    }
+
+    fun onTime(v: Long) = _state.update { it.copy(time = v, error = null) }
+    fun onNote(v: String) = _state.update { it.copy(note = v.take(500)) }
+
+    fun save() {
+        val s = _state.value
+        val p = s.percent
+        if (p == null || p !in 3.0..20.0) {
+            val range = if (s.inputUnit == A1cInputUnit.MMOL_MOL) "9 – 195 mmol/mol" else "3 – 20%"
+            _state.update { it.copy(valueError = "Enter a value between $range") }
+            return
+        }
+        if (s.time > System.currentTimeMillis() + FUTURE_TOLERANCE_MS) {
+            _state.update { it.copy(error = "The date can't be in the future") }
+            return
+        }
+        // Store with one decimal, as lab reports do.
+        val rounded = Math.round(p * 10) / 10.0
+        viewModelScope.launch {
+            val uid = session.currentUser()?.id ?: return@launch
+            repo.saveHba1c(uid, id, s.time, rounded, s.note)
+            _state.update { it.copy(done = true) }
+        }
+    }
+
+    fun delete() {
+        val target = id ?: return
+        viewModelScope.launch {
+            repo.deleteHba1c(target)
             _state.update { it.copy(done = true) }
         }
     }
