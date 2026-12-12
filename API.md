@@ -94,10 +94,15 @@ Deletes are soft: `deleted: true` is sent and must be stored, so other devices l
     { "id": "uuid", "performedAt": 1764406800000, "type": "WALK", "durationMinutes": 35,
       "distanceKm": 2.8, "caloriesBurned": 143, "note": null,
       "updatedAt": 1764406812000, "deleted": false }
+  ],
+  "hba1c": [
+    { "id": "uuid", "measuredAt": 1764406800000, "percent": 6.8, "note": "lab test",
+      "updatedAt": 1764406812000, "deleted": false }
   ]
 }
 ```
-Up to 200 records per request. For each record:
+HbA1c is always sent as a **percentage** (NGSP/DCCT units). The app converts to and from mmol/mol (IFCC) for display.
+Up to 200 records per request (500 at most across all four lists). For each record:
 1. If a record with this `id` exists and belongs to **another** user, skip it (don't accept it).
 2. If it doesn't exist, insert it with `user_id = <token's user>`.
 3. If it exists and `incoming.updatedAt >= stored.updatedAt`, overwrite it.
@@ -114,6 +119,7 @@ Server-side validation (reject the whole request with 400 if any value is outsid
 - `valueMgdl` 20–600
 - `systolic` 60–260, `diastolic` 30–160, systolic > diastolic, `pulse` 30–220 or null
 - `durationMinutes` 1–1440, `distanceKm` 0–300 or null, `caloriesBurned` 0–10000
+- `percent` (HbA1c) 3–20
 - `note` ≤ 500 chars
 - `measuredAt` / `performedAt` no more than 1 day in the future. `updatedAt` has no upper limit, so one phone with a wrong clock can't block its sync.
 
@@ -123,7 +129,7 @@ Returns every record of the current user (**including deleted ones**) where `ser
 
 **200**
 ```json
-{ "glucose": [ ... ], "bloodPressure": [ ... ], "activities": [ ... ], "serverTime": 1764406900000 }
+{ "glucose": [ ... ], "bloodPressure": [ ... ], "hba1c": [ ... ], "activities": [ ... ], "serverTime": 1764406900000 }
 ```
 `serverTime` = the server clock captured **before** running the query. The app sends it back as `since` next time.
 Using the server's own clock, rather than the client's `updatedAt`, means phone clocks that are set wrong can't cause missed records.
@@ -183,6 +189,18 @@ CREATE TABLE activities (
   server_updated_at BIGINT NOT NULL
 );
 CREATE INDEX ON activities (user_id, server_updated_at);
+
+CREATE TABLE hba1c_readings (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  measured_at BIGINT NOT NULL,
+  percent NUMERIC(4,1) NOT NULL,
+  note TEXT,
+  updated_at BIGINT NOT NULL,
+  deleted BOOLEAN NOT NULL DEFAULT false,
+  server_updated_at BIGINT NOT NULL
+);
+CREATE INDEX ON hba1c_readings (user_id, server_updated_at);
 
 CREATE TABLE refresh_tokens (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

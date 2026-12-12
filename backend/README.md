@@ -1,6 +1,6 @@
 # HealthTrack — Backend API
 
-The server for the HealthTrack Android app. It handles user accounts and stores blood sugar, blood pressure and activity records, syncing them across devices.
+The server for the HealthTrack Android app. It handles user accounts and stores blood sugar, HbA1c, blood pressure and activity records, syncing them across devices.
 
 **Stack:** Node.js 20+ · Express 5 · PostgreSQL · JWT access tokens + rotating refresh tokens · zod validation.
 The full contract the app expects is in [`API.md`](../API.md) at the repository root.
@@ -96,6 +96,6 @@ src/
 ├── middleware/        auth (JWT), error handling
 ├── routes/            auth.js, users.js, sync.js
 └── services/          passwords, tokens, mailer, syncSql
-migrations/001_init.sql
+migrations/001_init.sql, 002_hba1c.sql
 tests/api.test.js      end-to-end tests (node --test)
 ```

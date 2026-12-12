@@ -9,6 +9,7 @@ Data is organized by date and synced to your own backend server.
 - **Multi-user:** every record belongs to a user. Several people can use their own accounts on one phone.
 - **Use without an account (guest mode):** tap *Continue without an account* on the login screen and start recording straight away. Everything is saved on the phone. A banner on Today, and the Account section in Settings, offer to create an account. When the guest **registers**, or **logs in to an existing account**, every record they captured is moved to that account and uploaded to the server, along with their profile and target ranges. Records they deleted as a guest are simply dropped.
 - **Blood sugar:** mg/dL or mmol/L; tags for fasting, before meal, after meal, bedtime and random; notes
+- **HbA1c:** enter lab results in % or mmol/mol. Each result shows the matching **estimated average blood sugar** (ADAG formula: eAG mg/dL = 28.7 × A1c − 46.7). The app also works out an **estimated HbA1c from your own readings** over the last 90 days and compares it with your lab result. Your HbA1c goal is set in Settings (default 7%).
 - **Blood pressure:** systolic, diastolic, optional pulse, notes
 - **Activities:** 10 activity types with duration and distance. Calories are **auto-estimated** (MET × weight × hours) or entered manually.
 - **Today dashboard:** latest readings with in-range/high/low badges and today's activity totals
