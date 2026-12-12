@@ -63,3 +63,19 @@ data class ActivityEntity(
     val deleted: Boolean = false,
     val pendingSync: Boolean = true,
 )
+
+/** HbA1c lab result, stored as a percentage (e.g. 6.8). */
+@Entity(
+    tableName = "hba1c_readings",
+    indices = [Index("userId", "measuredAt"), Index("userId", "pendingSync")]
+)
+data class Hba1cEntity(
+    @PrimaryKey val id: String,
+    val userId: String,
+    val measuredAt: Long,
+    val percent: Double,
+    val note: String?,
+    val updatedAt: Long,
+    val deleted: Boolean = false,
+    val pendingSync: Boolean = true,
+)

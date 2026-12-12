@@ -7,6 +7,7 @@ import com.healthtrack.app.data.local.ActivityDao
 import com.healthtrack.app.data.local.AppDatabase
 import com.healthtrack.app.data.local.BloodPressureDao
 import com.healthtrack.app.data.local.GlucoseDao
+import com.healthtrack.app.data.local.Hba1cDao
 import com.healthtrack.app.data.remote.ApiService
 import com.healthtrack.app.data.remote.AuthInterceptor
 import com.healthtrack.app.data.remote.AuthRefreshService
@@ -37,11 +38,14 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "healthtrack.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "healthtrack.db")
+            .addMigrations(AppDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides fun provideGlucoseDao(db: AppDatabase): GlucoseDao = db.glucoseDao()
     @Provides fun provideBpDao(db: AppDatabase): BloodPressureDao = db.bloodPressureDao()
     @Provides fun provideActivityDao(db: AppDatabase): ActivityDao = db.activityDao()
+    @Provides fun provideHba1cDao(db: AppDatabase): Hba1cDao = db.hba1cDao()
 
     @Provides
     @Singleton

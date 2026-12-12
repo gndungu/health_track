@@ -6,10 +6,13 @@ import com.healthtrack.app.data.local.BloodPressureDao
 import com.healthtrack.app.data.local.BloodPressureEntity
 import com.healthtrack.app.data.local.GlucoseDao
 import com.healthtrack.app.data.local.GlucoseEntity
+import com.healthtrack.app.data.local.Hba1cDao
+import com.healthtrack.app.data.local.Hba1cEntity
 import com.healthtrack.app.data.remote.ActivityDto
 import com.healthtrack.app.data.remote.ApiService
 import com.healthtrack.app.data.remote.BloodPressureDto
 import com.healthtrack.app.data.remote.GlucoseDto
+import com.healthtrack.app.data.remote.Hba1cDto
 import com.healthtrack.app.data.remote.SyncPushRequest
 import com.healthtrack.app.data.session.SessionManager
 import javax.inject.Inject
@@ -30,6 +33,7 @@ class SyncRepository @Inject constructor(
     private val glucoseDao: GlucoseDao,
     private val bpDao: BloodPressureDao,
     private val activityDao: ActivityDao,
+    private val hba1cDao: Hba1cDao,
 ) {
     suspend fun sync() {
         val userId = session.current()?.user?.id ?: return
@@ -42,20 +46,23 @@ class SyncRepository @Inject constructor(
         val g = glucoseDao.getPending(userId)
         val b = bpDao.getPending(userId)
         val a = activityDao.getPending(userId)
-        if (g.isEmpty() && b.isEmpty() && a.isEmpty()) return
+        val h = hba1cDao.getPending(userId)
+        if (g.isEmpty() && b.isEmpty() && a.isEmpty() && h.isEmpty()) return
 
         // Send in chunks so a large offline backlog doesn't create one huge request.
         val chunk = 200
-        val all = g.map { it.id to 'g' } + b.map { it.id to 'b' } + a.map { it.id to 'a' }
+        val all = g.map { it.id to 'g' } + b.map { it.id to 'b' } + a.map { it.id to 'a' } + h.map { it.id to 'h' }
         val gById = g.associateBy { it.id }
         val bById = b.associateBy { it.id }
         val aById = a.associateBy { it.id }
+        val hById = h.associateBy { it.id }
 
         for (part in all.chunked(chunk)) {
             val req = SyncPushRequest(
                 glucose = part.filter { it.second == 'g' }.mapNotNull { gById[it.first]?.toDto() },
                 bloodPressure = part.filter { it.second == 'b' }.mapNotNull { bById[it.first]?.toDto() },
                 activities = part.filter { it.second == 'a' }.mapNotNull { aById[it.first]?.toDto() },
+                hba1c = part.filter { it.second == 'h' }.mapNotNull { hById[it.first]?.toDto() },
             )
             val accepted = api.push(req).acceptedIds
             if (accepted.isNotEmpty()) {
@@ -63,6 +70,7 @@ class SyncRepository @Inject constructor(
                 glucoseDao.markSynced(accepted, startedAt)
                 bpDao.markSynced(accepted, startedAt)
                 activityDao.markSynced(accepted, startedAt)
+                hba1cDao.markSynced(accepted, startedAt)
             }
         }
     }
@@ -89,6 +97,12 @@ class SyncRepository @Inject constructor(
         }.map { it.toEntity(userId) }
         if (act.isNotEmpty()) activityDao.upsertAll(act)
 
+        val a1c = res.hba1c.filter { remote ->
+            val local = hba1cDao.getById(remote.id)
+            local == null || !local.pendingSync || remote.updatedAt >= local.updatedAt
+        }.map { it.toEntity(userId) }
+        if (a1c.isNotEmpty()) hba1cDao.upsertAll(a1c)
+
         session.setLastSyncAt(userId, res.serverTime)
     }
 }
@@ -109,4 +123,9 @@ private fun BloodPressureDto.toEntity(userId: String) = BloodPressureEntity(
 private fun ActivityDto.toEntity(userId: String) = ActivityEntity(
     id, userId, performedAt, type, durationMinutes, distanceKm, caloriesBurned, note, updatedAt, deleted,
     pendingSync = false,
+)
+
+private fun Hba1cEntity.toDto() = Hba1cDto(id, measuredAt, percent, note, updatedAt, deleted)
+private fun Hba1cDto.toEntity(userId: String) = Hba1cEntity(
+    id, userId, measuredAt, percent, note, updatedAt, deleted, pendingSync = false,
 )

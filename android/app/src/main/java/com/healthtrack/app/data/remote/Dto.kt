@@ -94,10 +94,21 @@ data class ActivityDto(
 )
 
 @Serializable
+data class Hba1cDto(
+    val id: String,
+    val measuredAt: Long,
+    val percent: Double,
+    val note: String? = null,
+    val updatedAt: Long,
+    val deleted: Boolean = false,
+)
+
+@Serializable
 data class SyncPushRequest(
     val glucose: List<GlucoseDto> = emptyList(),
     val bloodPressure: List<BloodPressureDto> = emptyList(),
     val activities: List<ActivityDto> = emptyList(),
+    val hba1c: List<Hba1cDto> = emptyList(),
 )
 
 @Serializable
@@ -111,6 +122,7 @@ data class SyncPullResponse(
     val glucose: List<GlucoseDto> = emptyList(),
     val bloodPressure: List<BloodPressureDto> = emptyList(),
     val activities: List<ActivityDto> = emptyList(),
+    val hba1c: List<Hba1cDto> = emptyList(),
     /** Server clock at the time of the query; the app sends it back as `since` next time. */
     val serverTime: Long,
 )

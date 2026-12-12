@@ -139,3 +139,47 @@ interface ActivityDao {
     @Query("UPDATE activities SET userId = :toUserId, pendingSync = 1 WHERE userId = :fromUserId")
     suspend fun reassign(fromUserId: String, toUserId: String)
 }
+
+@Dao
+interface Hba1cDao {
+    @Query(
+        """SELECT * FROM hba1c_readings
+           WHERE userId = :userId AND deleted = 0 AND measuredAt BETWEEN :from AND :to
+           ORDER BY measuredAt DESC"""
+    )
+    fun observeRange(userId: String, from: Long, to: Long): Flow<List<Hba1cEntity>>
+
+    @Query("SELECT * FROM hba1c_readings WHERE userId = :userId AND deleted = 0 ORDER BY measuredAt DESC LIMIT 1")
+    fun observeLatest(userId: String): Flow<Hba1cEntity?>
+
+    @Query("SELECT * FROM hba1c_readings WHERE id = :id")
+    suspend fun getById(id: String): Hba1cEntity?
+
+    @Query("SELECT * FROM hba1c_readings WHERE userId = :userId AND pendingSync = 1")
+    suspend fun getPending(userId: String): List<Hba1cEntity>
+
+    @Query("UPDATE hba1c_readings SET pendingSync = 0 WHERE id IN (:ids) AND updatedAt <= :upTo")
+    suspend fun markSynced(ids: List<String>, upTo: Long)
+
+    @Query("SELECT COUNT(*) FROM hba1c_readings WHERE userId = :userId AND pendingSync = 1")
+    fun observePendingCount(userId: String): Flow<Int>
+
+    @Upsert
+    suspend fun upsert(item: Hba1cEntity)
+
+    @Upsert
+    suspend fun upsertAll(items: List<Hba1cEntity>)
+
+    @Query("DELETE FROM hba1c_readings WHERE userId = :userId")
+    suspend fun deleteAllForUser(userId: String)
+
+    // ---- Guest → account hand-over ----
+    @Query("SELECT COUNT(*) FROM hba1c_readings WHERE userId = :userId AND deleted = 0")
+    suspend fun count(userId: String): Int
+
+    @Query("DELETE FROM hba1c_readings WHERE userId = :userId AND deleted = 1")
+    suspend fun purgeDeleted(userId: String)
+
+    @Query("UPDATE hba1c_readings SET userId = :toUserId, pendingSync = 1 WHERE userId = :fromUserId")
+    suspend fun reassign(fromUserId: String, toUserId: String)
+}

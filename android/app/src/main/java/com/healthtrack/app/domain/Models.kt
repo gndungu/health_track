@@ -1,5 +1,6 @@
 package com.healthtrack.app.domain
 
+import java.util.Locale
 import kotlin.math.roundToInt
 
 enum class GlucoseContext(val label: String) {
@@ -60,6 +61,29 @@ object HealthMath {
         else toDisplay(mgdl, unit).roundToInt().toString()
 }
 
+/**
+ * HbA1c ↔ blood sugar. HbA1c reflects roughly the last 2–3 months of blood sugar.
+ * Values are stored as a percentage (NGSP/DCCT); mmol/mol (IFCC) is for display/input.
+ */
+object A1cMath {
+    /** Fewest blood sugar readings in 90 days before we show an estimate from them. */
+    const val MIN_READINGS_FOR_ESTIMATE = 10
+
+    /** Estimated average glucose (eAG) in mg/dL, ADAG study formula: 28.7 × A1c − 46.7. */
+    fun eagMgdl(a1cPercent: Double): Double = 28.7 * a1cPercent - 46.7
+
+    /** The same formula in reverse: an A1c estimate from an average blood sugar (mg/dL). */
+    fun a1cFromAverage(avgMgdl: Double): Double = (avgMgdl + 46.7) / 28.7
+
+    fun percentToMmolMol(percent: Double): Double = (percent - 2.15) * 10.929
+    fun mmolMolToPercent(mmolMol: Double): Double = mmolMol / 10.929 + 2.15
+
+    fun format(percent: Double): String = String.format(Locale.US, "%.1f", percent)
+
+    /** e.g. "6.8% (51 mmol/mol)" */
+    fun describe(percent: Double): String = "${format(percent)}% (${percentToMmolMol(percent).roundToInt()} mmol/mol)"
+}
+
 enum class Level { LOW, NORMAL, HIGH }
 
 /**
@@ -73,7 +97,11 @@ data class Targets(
     val diastolicHigh: Int = 90,
     val systolicLow: Int = 90,
     val diastolicLow: Int = 60,
+    /** HbA1c goal (%). Many adults with diabetes aim for 7% or below; doctors set personal goals. */
+    val hba1cHigh: Double = 7.0,
 ) {
+    fun hba1cLevel(percent: Double) = if (percent > hba1cHigh) Level.HIGH else Level.NORMAL
+
     fun glucoseLevel(mgdl: Double) = when {
         mgdl < glucoseLowMgdl -> Level.LOW
         mgdl > glucoseHighMgdl -> Level.HIGH
