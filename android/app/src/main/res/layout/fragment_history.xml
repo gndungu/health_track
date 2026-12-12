@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:menu="@menu/history_menu"
+        app:title="History" />
+
+    <!-- Day switcher -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrev"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Previous day"
+            app:icon="@drawable/ic_chevron_left" />
+
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:padding="8dp"
+            android:textAppearance="@style/Text.CardTitle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNext"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="Next day"
+            app:icon="@drawable/ic_chevron_right" />
+    </LinearLayout>
+
+    <!-- Daily summary -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <LinearLayout style="@style/StatCell">
+
+                <TextView
+                    android:id="@+id/tvAvgSugar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/glucose"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/StatLabel"
+                    android:text="Avg sugar" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/StatCell">
+
+                <TextView
+                    android:id="@+id/tvAvgBp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/pressure"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/StatLabel"
+                    android:text="Avg BP" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/StatCell">
+
+                <TextView
+                    android:id="@+id/tvActive"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/activity"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/StatLabel"
+                    android:text="Active" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/StatCell">
+
+                <TextView
+                    android:id="@+id/tvBurned"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/activity"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/StatLabel"
+                    android:text="Burned" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvEntries"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="40dp"
+            android:text="Nothing logged on this day."
+            android:textAppearance="@style/Text.Muted"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>
