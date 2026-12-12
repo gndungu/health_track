@@ -44,6 +44,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>() {
             etDiaHigh.onTextChanged { v -> vm.edit { it.copy(diaHigh = v) } }
             etSysLow.onTextChanged { v -> vm.edit { it.copy(sysLow = v) } }
             etDiaLow.onTextChanged { v -> vm.edit { it.copy(diaLow = v) } }
+            etA1cHigh.onDecimalChanged { v -> vm.edit { it.copy(a1cHigh = v) } }
 
             btnSave.setOnClickListener { vm.save() }
             btnSyncNow.setOnClickListener { vm.syncNow() }
@@ -78,6 +79,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>() {
                 etDiaHigh.setTextIfDifferent(s.diaHigh)
                 etSysLow.setTextIfDifferent(s.sysLow)
                 etDiaLow.setTextIfDifferent(s.diaLow)
+                etA1cHigh.setTextIfDifferent(s.a1cHigh)
                 tilGLow.suffixText = s.unit.label
                 tilGHigh.suffixText = s.unit.label
 
@@ -89,6 +91,7 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>() {
                 tilDiaHigh.error = s.errors["diaHigh"]
                 tilSysLow.error = s.errors["sysLow"]
                 tilDiaLow.error = s.errors["diaLow"]
+                tilA1cHigh.error = s.errors["a1cHigh"]
 
                 tvMessage.showMessage(s.message)
                 btnSave.setLoading(s.saving, "Save changes")

@@ -8,6 +8,7 @@ import com.healthtrack.app.data.repository.HealthRepository
 import com.healthtrack.app.data.repository.Outcome
 import com.healthtrack.app.data.session.GUEST_USER_ID
 import com.healthtrack.app.data.session.SessionManager
+import com.healthtrack.app.domain.A1cMath
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
 import com.healthtrack.app.domain.Targets
@@ -41,6 +42,7 @@ data class SettingsForm(
     val diaHigh: String = "",
     val sysLow: String = "",
     val diaLow: String = "",
+    val a1cHigh: String = "",
     val errors: Map<String, String> = emptyMap(),
     val saving: Boolean = false,
     val message: String? = null,
@@ -93,6 +95,7 @@ class SettingsViewModel @Inject constructor(
             diaHigh = t.diastolicHigh.toString(),
             sysLow = t.systolicLow.toString(),
             diaLow = t.diastolicLow.toString(),
+            a1cHigh = A1cMath.format(t.hba1cHigh),
         )
     }
 
@@ -112,6 +115,7 @@ class SettingsViewModel @Inject constructor(
         val gHigh = s.gHigh.toDoubleOrNull()?.let { HealthMath.fromDisplay(it, s.unit) }
         val sysH = s.sysHigh.toIntOrNull(); val diaH = s.diaHigh.toIntOrNull()
         val sysL = s.sysLow.toIntOrNull(); val diaL = s.diaLow.toIntOrNull()
+        val a1c = s.a1cHigh.toDoubleOrNull()
         val errors = buildMap {
             if (s.name.isBlank()) put("name", "Enter your name")
             if (s.weight.isNotBlank() && (weight == null || weight !in 20.0..350.0)) put("weight", "20 – 350 kg")
@@ -122,13 +126,14 @@ class SettingsViewModel @Inject constructor(
             if (diaH == null || diaH !in 50..140) put("diaHigh", "50 – 140")
             if (sysL == null || sysL !in 60..140) put("sysLow", "60 – 140")
             if (diaL == null || diaL !in 30..100) put("diaLow", "30 – 100")
+            if (a1c == null || a1c !in 5.0..12.0) put("a1cHigh", "5 – 12%")
         }
         if (errors.isNotEmpty()) { _form.update { it.copy(errors = errors) }; return }
 
         _form.update { it.copy(saving = true, message = null) }
         viewModelScope.launch {
             val uid = session.currentUser()?.id ?: return@launch
-            session.saveTargets(uid, Targets(gLow!!, gHigh!!, sysH!!, diaH!!, sysL!!, diaL!!))
+            session.saveTargets(uid, Targets(gLow!!, gHigh!!, sysH!!, diaH!!, sysL!!, diaL!!, hba1cHigh = a1c!!))
             val msg = when (val r = auth.updateProfile(s.name, weight, s.unit)) {
                 is Outcome.Ok -> if (s.isGuest) "Saved on this phone" else "Saved"
                 is Outcome.Err -> "Saved on this phone. Server update failed: ${r.message}"

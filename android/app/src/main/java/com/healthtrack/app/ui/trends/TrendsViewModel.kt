@@ -2,6 +2,7 @@ package com.healthtrack.app.ui.trends
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.healthtrack.app.data.local.Hba1cEntity
 import com.healthtrack.app.data.repository.HealthRepository
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.user
@@ -45,6 +46,9 @@ data class TrendsState(
     val totalMinutes: Int = 0,
     val totalCalories: Int = 0,
     val activeDays: Int = 0,
+    // HbA1c
+    val latestHba1c: Hba1cEntity? = null,
+    val hba1cInPeriod: List<Hba1cEntity> = emptyList(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -66,8 +70,9 @@ class TrendsViewModel @Inject constructor(
                 repo.glucoseInRange(u.id, from, to),
                 repo.bpInRange(u.id, from, to),
                 repo.activitiesInRange(u.id, from, to),
+                combine(repo.latestHba1c(u.id), repo.hba1cInRange(u.id, from, to)) { latest, list -> latest to list },
                 session.observeTargets(u.id),
-            ) { g, b, a, t ->
+            ) { g, b, a, h, t ->
                 val gByDay = g.groupBy { Dates.toLocalDate(it.measuredAt) }
                 val bByDay = b.groupBy { Dates.toLocalDate(it.measuredAt) }
                 val aByDay = a.groupBy { Dates.toLocalDate(it.performedAt) }
@@ -95,6 +100,8 @@ class TrendsViewModel @Inject constructor(
                     totalMinutes = a.sumOf { it.durationMinutes },
                     totalCalories = a.sumOf { it.caloriesBurned },
                     activeDays = aByDay.size,
+                    latestHba1c = h.first,
+                    hba1cInPeriod = h.second,
                 )
             }
         }
