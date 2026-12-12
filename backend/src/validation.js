@@ -70,12 +70,22 @@ const activityRecord = z.object({
   deleted: z.boolean().default(false),
 });
 
+const hba1cRecord = z.object({
+  id: z.string().uuid(),
+  measuredAt: ms,
+  percent: z.number().min(3).max(20),
+  note,
+  updatedAt: editMs,
+  deleted: z.boolean().default(false),
+});
+
 export const pushSchema = z.object({
   glucose: z.array(glucoseRecord).default([]),
   bloodPressure: z.array(bpRecord).default([]),
   activities: z.array(activityRecord).default([]),
+  hba1c: z.array(hba1cRecord).default([]),
 }).refine(
-  (b) => b.glucose.length + b.bloodPressure.length + b.activities.length <= 500,
+  (b) => b.glucose.length + b.bloodPressure.length + b.activities.length + b.hba1c.length <= 500,
   'Too many records in one request (max 500)',
 );
 

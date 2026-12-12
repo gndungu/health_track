@@ -52,9 +52,10 @@ syncRouter.get('/pull', async (req, res) => {
   const { rows: [{ now }] } = await query(`SELECT ${NOW_MS} AS now`);
   const from = Math.max(0, since - PULL_OVERLAP_MS);
 
-  const [glucose, bloodPressure, activities] = await Promise.all(
-    Object.values(KINDS).map((k) => query(k.selectSql, [req.userId, from]).then((r) => r.rows)),
+  // One list per record type: { glucose: [...], bloodPressure: [...], hba1c: [...], activities: [...] }
+  const entries = await Promise.all(
+    Object.entries(KINDS).map(async ([key, k]) => [key, (await query(k.selectSql, [req.userId, from])).rows]),
   );
 
-  res.json({ glucose, bloodPressure, activities, serverTime: now });
+  res.json({ ...Object.fromEntries(entries), serverTime: now });
 });

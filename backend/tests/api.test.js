@@ -75,6 +75,19 @@ test('sync push/pull, last-write-wins, isolation between users', async () => {
   assert.equal(push1.status, 200, JSON.stringify(push1.body));
   assert.equal(push1.body.acceptedIds.length, 3);
 
+  // HbA1c lab results sync like the other record types.
+  const aid = crypto.randomUUID();
+  const a1c = await call('POST', '/sync/push', {
+    token: a.accessToken,
+    body: { hba1c: [{ id: aid, measuredAt: now, percent: 6.8, note: 'lab', updatedAt: now }] },
+  });
+  assert.deepEqual(a1c.body.acceptedIds, [aid]);
+  const badA1c = await call('POST', '/sync/push', {
+    token: a.accessToken,
+    body: { hba1c: [{ id: crypto.randomUUID(), measuredAt: now, percent: 45, updatedAt: now }] },
+  });
+  assert.equal(badA1c.status, 400, 'HbA1c above 20% is rejected');
+
   // An older edit is accepted (so the phone stops re-sending it) but does not overwrite.
   const old = await call('POST', '/sync/push', {
     token: a.accessToken,
@@ -95,6 +108,7 @@ test('sync push/pull, last-write-wins, isolation between users', async () => {
   assert.equal(pullA.body.glucose[0].valueMgdl, 110);
   assert.equal(pullA.body.bloodPressure[0].pulse, 70);
   assert.equal(pullA.body.activities[0].distanceKm, 2.5);
+  assert.equal(pullA.body.hba1c[0].percent, 6.8);
   assert.equal(typeof pullA.body.serverTime, 'number');
 
   const pullB = await call('GET', '/sync/pull?since=0', { token: b.accessToken });

@@ -15,6 +15,11 @@ export const KINDS = {
     fields: { id: 'id', measuredAt: 'measured_at', systolic: 'systolic', diastolic: 'diastolic',
               pulse: 'pulse', note: 'note', updatedAt: 'updated_at', deleted: 'deleted' },
   },
+  hba1c: {
+    table: 'hba1c_readings',
+    fields: { id: 'id', measuredAt: 'measured_at', percent: 'percent', note: 'note',
+              updatedAt: 'updated_at', deleted: 'deleted' },
+  },
   activities: {
     table: 'activities',
     fields: { id: 'id', performedAt: 'performed_at', type: 'type', durationMinutes: 'duration_minutes',
