@@ -91,6 +91,7 @@ class SessionManager @Inject constructor(
         fun diaHigh(uid: String) = intPreferencesKey("t_diahigh_$uid")
         fun sysLow(uid: String) = intPreferencesKey("t_syslow_$uid")
         fun diaLow(uid: String) = intPreferencesKey("t_dialow_$uid")
+        fun a1cHigh(uid: String) = doublePreferencesKey("t_a1chigh_$uid")
     }
 
     val state: StateFlow<SessionState> = store.data
@@ -167,6 +168,7 @@ class SessionManager @Inject constructor(
             move(Keys.diaHigh(g), Keys.diaHigh(toUserId))
             move(Keys.sysLow(g), Keys.sysLow(toUserId))
             move(Keys.diaLow(g), Keys.diaLow(toUserId))
+            move(Keys.a1cHigh(g), Keys.a1cHigh(toUserId))
         }
     }
 
@@ -234,6 +236,7 @@ class SessionManager @Inject constructor(
             diastolicHigh = p[Keys.diaHigh(userId)] ?: d.diastolicHigh,
             systolicLow = p[Keys.sysLow(userId)] ?: d.systolicLow,
             diastolicLow = p[Keys.diaLow(userId)] ?: d.diastolicLow,
+            hba1cHigh = p[Keys.a1cHigh(userId)] ?: d.hba1cHigh,
         )
     }
 
@@ -245,6 +248,7 @@ class SessionManager @Inject constructor(
             p[Keys.diaHigh(userId)] = t.diastolicHigh
             p[Keys.sysLow(userId)] = t.systolicLow
             p[Keys.diaLow(userId)] = t.diastolicLow
+            p[Keys.a1cHigh(userId)] = t.hba1cHigh
         }
     }
 }

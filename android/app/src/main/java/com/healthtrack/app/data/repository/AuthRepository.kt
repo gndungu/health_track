@@ -5,6 +5,7 @@ import com.healthtrack.app.data.local.ActivityDao
 import com.healthtrack.app.data.local.AppDatabase
 import com.healthtrack.app.data.local.BloodPressureDao
 import com.healthtrack.app.data.local.GlucoseDao
+import com.healthtrack.app.data.local.Hba1cDao
 import com.healthtrack.app.data.remote.ApiService
 import com.healthtrack.app.data.remote.ForgotPasswordRequest
 import com.healthtrack.app.data.remote.LoginRequest
@@ -50,6 +51,7 @@ class AuthRepository @Inject constructor(
     private val glucoseDao: GlucoseDao,
     private val bpDao: BloodPressureDao,
     private val activityDao: ActivityDao,
+    private val hba1cDao: Hba1cDao,
     private val syncScheduler: SyncScheduler,
 ) {
     suspend fun register(
@@ -76,7 +78,8 @@ class AuthRepository @Inject constructor(
 
     /** How many records were captured as a guest (shown before they register or log in). */
     suspend fun guestRecordCount(): Int =
-        glucoseDao.count(GUEST_USER_ID) + bpDao.count(GUEST_USER_ID) + activityDao.count(GUEST_USER_ID)
+        glucoseDao.count(GUEST_USER_ID) + bpDao.count(GUEST_USER_ID) +
+            activityDao.count(GUEST_USER_ID) + hba1cDao.count(GUEST_USER_ID)
 
     /**
      * Hands everything recorded as a guest to [userId] and marks it for upload.
@@ -89,9 +92,11 @@ class AuthRepository @Inject constructor(
             glucoseDao.purgeDeleted(GUEST_USER_ID)
             bpDao.purgeDeleted(GUEST_USER_ID)
             activityDao.purgeDeleted(GUEST_USER_ID)
+            hba1cDao.purgeDeleted(GUEST_USER_ID)
             glucoseDao.reassign(GUEST_USER_ID, userId)
             bpDao.reassign(GUEST_USER_ID, userId)
             activityDao.reassign(GUEST_USER_ID, userId)
+            hba1cDao.reassign(GUEST_USER_ID, userId)
         }
         session.moveGuestTargets(userId)
     }
@@ -143,6 +148,7 @@ class AuthRepository @Inject constructor(
         glucoseDao.deleteAllForUser(userId)
         bpDao.deleteAllForUser(userId)
         activityDao.deleteAllForUser(userId)
+        hba1cDao.deleteAllForUser(userId)
         session.setLastSyncAt(userId, 0L)
     }
 }

@@ -6,6 +6,8 @@ import com.healthtrack.app.data.local.BloodPressureDao
 import com.healthtrack.app.data.local.BloodPressureEntity
 import com.healthtrack.app.data.local.GlucoseDao
 import com.healthtrack.app.data.local.GlucoseEntity
+import com.healthtrack.app.data.local.Hba1cDao
+import com.healthtrack.app.data.local.Hba1cEntity
 import com.healthtrack.app.sync.SyncScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -23,6 +25,7 @@ class HealthRepository @Inject constructor(
     private val glucoseDao: GlucoseDao,
     private val bpDao: BloodPressureDao,
     private val activityDao: ActivityDao,
+    private val hba1cDao: Hba1cDao,
     private val syncScheduler: SyncScheduler,
 ) {
     // ---------- Reads ----------
@@ -31,16 +34,20 @@ class HealthRepository @Inject constructor(
     fun activitiesInRange(userId: String, from: Long, to: Long) = activityDao.observeRange(userId, from, to)
     fun latestGlucose(userId: String) = glucoseDao.observeLatest(userId)
     fun latestBp(userId: String) = bpDao.observeLatest(userId)
+    fun hba1cInRange(userId: String, from: Long, to: Long) = hba1cDao.observeRange(userId, from, to)
+    fun latestHba1c(userId: String) = hba1cDao.observeLatest(userId)
 
     fun pendingCount(userId: String): Flow<Int> = combine(
         glucoseDao.observePendingCount(userId),
         bpDao.observePendingCount(userId),
         activityDao.observePendingCount(userId),
-    ) { a, b, c -> a + b + c }
+        hba1cDao.observePendingCount(userId),
+    ) { a, b, c, d -> a + b + c + d }
 
     suspend fun getGlucose(id: String) = glucoseDao.getById(id)
     suspend fun getBp(id: String) = bpDao.getById(id)
     suspend fun getActivity(id: String) = activityDao.getById(id)
+    suspend fun getHba1c(id: String) = hba1cDao.getById(id)
 
     // ---------- Writes ----------
     suspend fun saveGlucose(
@@ -84,6 +91,17 @@ class HealthRepository @Inject constructor(
         syncScheduler.syncNow()
     }
 
+    suspend fun saveHba1c(userId: String, id: String?, measuredAt: Long, percent: Double, note: String?) {
+        hba1cDao.upsert(
+            Hba1cEntity(
+                id = id ?: UUID.randomUUID().toString(), userId = userId, measuredAt = measuredAt,
+                percent = percent, note = note?.ifBlank { null },
+                updatedAt = System.currentTimeMillis(), pendingSync = true,
+            )
+        )
+        syncScheduler.syncNow()
+    }
+
     // Soft deletes, so the deletion reaches the server too.
     suspend fun deleteGlucose(id: String) {
         glucoseDao.getById(id)?.let {
@@ -102,6 +120,13 @@ class HealthRepository @Inject constructor(
     suspend fun deleteActivity(id: String) {
         activityDao.getById(id)?.let {
             activityDao.upsert(it.copy(deleted = true, pendingSync = true, updatedAt = System.currentTimeMillis()))
+            syncScheduler.syncNow()
+        }
+    }
+
+    suspend fun deleteHba1c(id: String) {
+        hba1cDao.getById(id)?.let {
+            hba1cDao.upsert(it.copy(deleted = true, pendingSync = true, updatedAt = System.currentTimeMillis()))
             syncScheduler.syncNow()
         }
     }
