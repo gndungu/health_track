@@ -15,6 +15,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bloodPressureDao(): BloodPressureDao
     abstract fun activityDao(): ActivityDao
     abstract fun hba1cDao(): Hba1cDao
+    abstract fun recordsDao(): RecordsDao
 
     companion object {
         /** Version 2 adds HbA1c. Existing readings are kept. */

@@ -8,6 +8,7 @@ import com.healthtrack.app.data.local.AppDatabase
 import com.healthtrack.app.data.local.BloodPressureDao
 import com.healthtrack.app.data.local.GlucoseDao
 import com.healthtrack.app.data.local.Hba1cDao
+import com.healthtrack.app.data.local.RecordsDao
 import com.healthtrack.app.data.remote.ApiService
 import com.healthtrack.app.data.remote.AuthInterceptor
 import com.healthtrack.app.data.remote.AuthRefreshService
@@ -46,6 +47,7 @@ object AppModule {
     @Provides fun provideBpDao(db: AppDatabase): BloodPressureDao = db.bloodPressureDao()
     @Provides fun provideActivityDao(db: AppDatabase): ActivityDao = db.activityDao()
     @Provides fun provideHba1cDao(db: AppDatabase): Hba1cDao = db.hba1cDao()
+    @Provides fun provideRecordsDao(db: AppDatabase): RecordsDao = db.recordsDao()
 
     @Provides
     @Singleton
