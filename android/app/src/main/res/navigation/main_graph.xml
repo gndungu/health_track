@@ -13,7 +13,7 @@
     <fragment
         android:id="@+id/historyFragment"
         android:name="com.healthtrack.app.ui.history.HistoryFragment"
-        android:label="History" />
+        android:label="Records" />
 
     <fragment
         android:id="@+id/trendsFragment"

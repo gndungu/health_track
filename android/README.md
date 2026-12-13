@@ -13,7 +13,8 @@ Data is organized by date and synced to your own backend server.
 - **Blood pressure:** systolic, diastolic, optional pulse, notes
 - **Activities:** 10 activity types with duration and distance. Calories are **auto-estimated** (MET × weight × hours) or entered manually.
 - **Today dashboard:** latest readings with in-range/high/low badges and today's activity totals
-- **History by date:** pick any day or step day by day; see a daily summary; tap an entry to edit or delete it
+- **Records:** every record you've collected, newest first, grouped by date. Filter by type (blood sugar, HbA1c, blood pressure, activity) and by period (7, 30, 90 days, all time or custom dates). A **By day** view keeps the day-by-day list with a daily summary.
+- **Delete records:** swipe a record left to delete it, or long-press to select several (with *Select all*) and delete them together. *Delete all shown…* removes everything the filters match. Deleting 20 or more records asks you to type the number to confirm. Every delete offers **Undo**, and deletions sync to the server and your other devices.
 - **Trends:** 7-, 30- and 90-day charts for sugar, BP, active minutes and calories, drawn against your target lines
 - **Personal target ranges:** set in Settings (defaults are general guidelines)
 - **Offline-first sync:** everything saves to the phone instantly and uploads in the background when online. Changes from your other devices are pulled every hour, on app start, and when you tap the sync icon.
@@ -48,7 +49,7 @@ app/src/main/
 │       ├── auth/                  Login / Register / Forgot password fragments + ViewModels
 │       ├── home/                  TodayFragment + HomeViewModel
 │       ├── entry/                 Blood sugar / blood pressure / activity entry fragments + ViewModels
-│       ├── history/               HistoryFragment, RecyclerView adapter, HistoryViewModel
+│       ├── history/               Records tab: HistoryFragment (all records + by day), RecordsViewModel, HistoryViewModel
 │       ├── trends/                TrendsFragment, LineChartView / BarChartView (custom Views), TrendsViewModel
 │       └── settings/              SettingsFragment + SettingsViewModel
 └── res/

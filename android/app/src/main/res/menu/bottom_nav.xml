@@ -7,7 +7,7 @@
     <item
         android:id="@+id/historyFragment"
         android:icon="@drawable/ic_history"
-        android:title="History" />
+        android:title="Records" />
     <item
         android:id="@+id/trendsFragment"
         android:icon="@drawable/ic_trends"
