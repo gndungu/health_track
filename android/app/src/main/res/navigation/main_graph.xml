@@ -11,6 +11,11 @@
         android:label="Today" />
 
     <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.healthtrack.app.ui.dashboard.DashboardFragment"
+        android:label="Dashboard" />
+
+    <fragment
         android:id="@+id/historyFragment"
         android:name="com.healthtrack.app.ui.history.HistoryFragment"
         android:label="Records" />

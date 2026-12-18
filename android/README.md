@@ -12,7 +12,8 @@ Data is organized by date and synced to your own backend server.
 - **HbA1c:** enter lab results in % or mmol/mol. Each result shows the matching **estimated average blood sugar** (ADAG formula: eAG mg/dL = 28.7 × A1c − 46.7). The app also works out an **estimated HbA1c from your own readings** over the last 90 days and compares it with your lab result. Your HbA1c goal is set in Settings (default 7%).
 - **Blood pressure:** systolic, diastolic, optional pulse, notes
 - **Activities:** 10 activity types with duration and distance. Calories are **auto-estimated** (MET × weight × hours) or entered manually.
-- **Today dashboard:** latest readings with in-range/high/low badges and today's activity totals
+- **Today:** latest readings with in-range/high/low badges and today's activity totals
+- **Dashboard:** averages for the last 7, 30 or 90 days: blood sugar, fasting sugar, time in range, HbA1c, blood pressure, pulse, active minutes and calories. Each card shows the latest reading and an up/down arrow comparing with the period before, coloured green when it moves towards your targets (or more activity) and red when it moves away.
 - **Records:** every record you've collected, newest first, grouped by date. Filter by type (blood sugar, HbA1c, blood pressure, activity) and by period (7, 30, 90 days, all time or custom dates). A **By day** view keeps the day-by-day list with a daily summary.
 - **Delete records:** swipe a record left to delete it, or long-press to select several (with *Select all*) and delete them together. *Delete all shown…* removes everything the filters match. Deleting 20 or more records asks you to type the number to confirm. Every delete offers **Undo**, and deletions sync to the server and your other devices.
 - **Trends:** 7-, 30- and 90-day charts for sugar, BP, active minutes and calories, drawn against your target lines
@@ -38,6 +39,7 @@ app/src/main/
 │   ├── HealthTrackApp.kt
 │   ├── MainActivity.kt            single activity: switches login ↔ main app, bottom tabs
 │   ├── domain/Models.kt           enums, unit conversion, calorie formula, target ranges
+│   ├── domain/Stats.kt            period-over-period change and good/bad verdicts
 │   ├── data/local/                Room entities, DAOs, database
 │   ├── data/remote/               Retrofit API, DTOs, auth interceptor + token refresh
 │   ├── data/session/              logged-in user + tokens (DataStore)
@@ -48,6 +50,7 @@ app/src/main/
 │       ├── common/                BindingFragment, Ui.kt helpers (pickers, chips, badges), Dates
 │       ├── auth/                  Login / Register / Forgot password fragments + ViewModels
 │       ├── home/                  TodayFragment + HomeViewModel
+│       ├── dashboard/             DashboardFragment + DashboardViewModel (period averages and up/down changes)
 │       ├── entry/                 Blood sugar / blood pressure / activity entry fragments + ViewModels
 │       ├── history/               Records tab: HistoryFragment (all records + by day), RecordsViewModel, HistoryViewModel
 │       ├── trends/                TrendsFragment, LineChartView / BarChartView (custom Views), TrendsViewModel
