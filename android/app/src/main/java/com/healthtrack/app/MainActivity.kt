@@ -49,7 +49,9 @@ class MainActivity : AppCompatActivity() {
     private var onTabScreen = false
     private var keyboardOpen = false
 
-    private val tabIds = setOf(R.id.todayFragment, R.id.historyFragment, R.id.trendsFragment, R.id.settingsFragment)
+    private val tabIds = setOf(
+        R.id.todayFragment, R.id.dashboardFragment, R.id.historyFragment, R.id.trendsFragment, R.id.settingsFragment,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
