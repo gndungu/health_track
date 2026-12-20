@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Soft highlighted box for info messages. -->
+<!-- Soft highlighted box for info messages (follows light/dark mode). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/teal_container" />
-    <corners android:radius="12dp" />
+    <solid android:color="?attr/colorPrimaryContainer" />
+    <corners android:radius="16dp" />
 </shape>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.HealthTrack" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.HealthTrack" parent="Base.Theme.HealthTrack">
         <item name="colorPrimary">@color/teal_light</item>
         <item name="colorOnPrimary">@color/teal_on_container</item>
         <item name="colorPrimaryContainer">#134E4A</item>
@@ -8,15 +8,6 @@
         <item name="colorSecondary">@color/teal_light</item>
         <item name="colorSecondaryContainer">#134E4A</item>
         <item name="colorOnSecondaryContainer">@color/teal_container</item>
-        <item name="android:colorBackground">@color/background</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorOnSurface">@color/on_surface</item>
-        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
-        <item name="colorOutlineVariant">@color/outline</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="materialCardViewStyle">@style/Widget.HealthTrack.Card</item>
-        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox</item>
     </style>
 </resources>

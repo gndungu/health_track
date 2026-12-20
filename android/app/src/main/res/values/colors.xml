@@ -6,20 +6,37 @@
     <color name="teal_container">#CCFBF1</color>
     <color name="teal_on_container">#042F2E</color>
 
-    <!-- Metric colours (same in light & dark) -->
+    <!-- Metric colours: icons, chart lines, titles -->
     <color name="glucose">#DB2777</color>
     <color name="pressure">#2563EB</color>
     <color name="diastolic">#60A5FA</color>
     <color name="activity">#EA580C</color>
     <color name="hba1c">#7C3AED</color>
+
+    <!-- Metric tints: soft tile backgrounds and the text on them (dark mode versions in values-night) -->
+    <color name="glucose_container">#FCE7F3</color>
+    <color name="on_glucose_container">#831843</color>
+    <color name="pressure_container">#DBEAFE</color>
+    <color name="on_pressure_container">#1E3A8A</color>
+    <color name="hba1c_container">#EDE9FE</color>
+    <color name="on_hba1c_container">#4C1D95</color>
+    <color name="activity_container">#FFEDD5</color>
+    <color name="on_activity_container">#7C2D12</color>
+
+    <!-- Status -->
     <color name="level_high">#DC2626</color>
     <color name="level_low">#D97706</color>
     <color name="level_normal">#16A34A</color>
+    <color name="good_container">#DCFCE7</color>
+    <color name="on_good_container">#14532D</color>
+    <color name="warn_container">#FEF3C7</color>
+    <color name="on_warn_container">#78350F</color>
 
     <!-- Theme surfaces (light) -->
-    <color name="background">#F8FAFC</color>
+    <color name="background">#F5F6F8</color>
     <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EEF0F3</color>
     <color name="on_surface">#0F172A</color>
     <color name="on_surface_variant">#64748B</color>
-    <color name="outline">#E2E8F0</color>
+    <color name="outline">#E5E7EB</color>
 </resources>

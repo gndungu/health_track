@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#0B1220</color>
-    <color name="surface">#111827</color>
+    <!-- Metric tints, dark mode -->
+    <color name="glucose_container">#3A1428</color>
+    <color name="on_glucose_container">#FBCFE8</color>
+    <color name="pressure_container">#172554</color>
+    <color name="on_pressure_container">#BFDBFE</color>
+    <color name="hba1c_container">#2E1065</color>
+    <color name="on_hba1c_container">#DDD6FE</color>
+    <color name="activity_container">#431407</color>
+    <color name="on_activity_container">#FED7AA</color>
+
+    <color name="good_container">#052E16</color>
+    <color name="on_good_container">#BBF7D0</color>
+    <color name="warn_container">#422006</color>
+    <color name="on_warn_container">#FDE68A</color>
+
+    <!-- Theme surfaces (dark) -->
+    <color name="background">#0E1116</color>
+    <color name="surface">#161A21</color>
+    <color name="surface_variant">#1E232B</color>
     <color name="on_surface">#E5E7EB</color>
-    <color name="on_surface_variant">#94A3B8</color>
-    <color name="outline">#1F2937</color>
+    <color name="on_surface_variant">#9CA3AF</color>
+    <color name="outline">#262B34</color>
 </resources>
