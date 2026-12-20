@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One dashboard card: title, value, change from the previous period, detail. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Tile"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -28,23 +29,26 @@
                 android:id="@+id/tvValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textStyle="bold" />
+                android:textAppearance="@style/Text.TileValue" />
 
             <TextView
                 android:id="@+id/tvUnit"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:layout_marginBottom="3dp"
-                android:textAppearance="@style/Text.Muted" />
+                android:layout_marginBottom="5dp"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
         </LinearLayout>
 
+        <!-- Change from the previous period, as a coloured pill -->
         <TextView
             android:id="@+id/tvTrend"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_badge"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="3dp"
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textStyle="bold" />
 
@@ -52,7 +56,7 @@
             android:id="@+id/tvDetail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="@style/Text.Muted" />
+            android:layout_marginTop="6dp"
+            android:textAppearance="?attr/textAppearanceBodySmall" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

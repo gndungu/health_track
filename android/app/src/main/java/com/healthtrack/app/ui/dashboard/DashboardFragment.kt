@@ -1,13 +1,14 @@
 package com.healthtrack.app.ui.dashboard
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
-import com.google.android.material.color.MaterialColors
 import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentDashboardBinding
 import com.healthtrack.app.databinding.ViewMetricCardBinding
@@ -34,32 +35,46 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>() {
             with(binding) {
                 chipsRange.selectChoice(s.range)
                 tvPeriod.text = s.periodText
-                cardGlucose.show("Average blood sugar", R.color.glucose, s.glucose)
-                cardFasting.show("Fasting average", R.color.glucose, s.fasting)
-                cardInRange.show("Time in range", R.color.glucose, s.inRange)
-                cardHba1c.show("HbA1c (latest lab)", R.color.hba1c, s.hba1c)
-                cardBp.show("Average blood pressure", R.color.pressure, s.bp)
-                cardPulse.show("Average pulse", R.color.pressure, s.pulse)
-                cardMinutes.show("Active minutes", R.color.activity, s.minutes)
-                cardCalories.show("Calories burned", R.color.activity, s.calories)
+                cardGlucose.show("Average blood sugar", Tint.GLUCOSE, s.glucose)
+                cardFasting.show("Fasting average", Tint.GLUCOSE, s.fasting)
+                cardInRange.show("Time in range", Tint.GLUCOSE, s.inRange)
+                cardHba1c.show("HbA1c (latest lab)", Tint.HBA1C, s.hba1c)
+                cardBp.show("Average blood pressure", Tint.PRESSURE, s.bp)
+                cardPulse.show("Average pulse", Tint.PRESSURE, s.pulse)
+                cardMinutes.show("Active minutes", Tint.ACTIVITY, s.minutes)
+                cardCalories.show("Calories burned", Tint.ACTIVITY, s.calories)
             }
         }
     }
 
-    private fun ViewMetricCardBinding.show(title: String, colorRes: Int, m: Metric?) {
+    /** Tile background and the text colour that goes on it. */
+    private enum class Tint(val container: Int, val onContainer: Int) {
+        GLUCOSE(R.color.glucose_container, R.color.on_glucose_container),
+        PRESSURE(R.color.pressure_container, R.color.on_pressure_container),
+        HBA1C(R.color.hba1c_container, R.color.on_hba1c_container),
+        ACTIVITY(R.color.activity_container, R.color.on_activity_container),
+    }
+
+    private fun ViewMetricCardBinding.show(title: String, tint: Tint, m: Metric?) {
+        val ctx = root.context
+        val onTint = ContextCompat.getColor(ctx, tint.onContainer)
+        root.setCardBackgroundColor(ContextCompat.getColor(ctx, tint.container))
         tvTitle.text = title
-        tvTitle.setTextColor(ContextCompat.getColor(root.context, colorRes))
+        tvTitle.setTextColor(onTint)
         tvValue.text = m?.value ?: "–"
+        tvValue.setTextColor(onTint)
         tvUnit.text = m?.unit.orEmpty()
+        tvUnit.setTextColor(onTint)
+        tvDetail.setTextColor(onTint)
         tvTrend.isVisible = !m?.trend.isNullOrBlank()
         tvTrend.text = m?.trend
-        tvTrend.setTextColor(
-            when (m?.verdict) {
-                Verdict.BETTER -> ContextCompat.getColor(root.context, R.color.level_normal)
-                Verdict.WORSE -> ContextCompat.getColor(root.context, R.color.level_high)
-                else -> MaterialColors.getColor(root, com.google.android.material.R.attr.colorOnSurfaceVariant)
-            }
-        )
+        val trendColor = when (m?.verdict) {
+            Verdict.BETTER -> ContextCompat.getColor(ctx, R.color.level_normal)
+            Verdict.WORSE -> ContextCompat.getColor(ctx, R.color.level_high)
+            else -> onTint
+        }
+        tvTrend.setTextColor(trendColor)
+        tvTrend.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(trendColor, 36))
         tvDetail.text = m?.detail.orEmpty()
         // Screen readers: say whether the change is good or bad, not just the arrow.
         root.contentDescription = listOfNotNull(
