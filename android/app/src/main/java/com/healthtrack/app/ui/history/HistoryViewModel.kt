@@ -7,6 +7,7 @@ import com.healthtrack.app.data.session.GUEST_USER_ID
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.user
 import com.healthtrack.app.domain.ActivityType
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
@@ -76,8 +77,14 @@ class HistoryViewModel @Inject constructor(
                 repo.bpInRange(u.id, from, to),
                 repo.activitiesInRange(u.id, from, to),
                 repo.hba1cInRange(u.id, from, to),
-                session.observeTargets(u.id),
-            ) { g, b, a, h, t: Targets ->
+                combine(session.observeTargets(u.id), session.observeFeatures(u.id)) { t, f -> t to f },
+            ) { g0, b0, a0, h0, tf ->
+                // Leave out anything switched off in Settings → What I track.
+                val (t, f) = tf
+                val g = if (Feature.GLUCOSE in f) g0 else emptyList()
+                val b = if (Feature.BLOOD_PRESSURE in f) b0 else emptyList()
+                val a = if (Feature.ACTIVITY in f) a0 else emptyList()
+                val h = if (Feature.HBA1C in f) h0 else emptyList()
                 val items = g.map {
                     HistoryItem.Glucose(it.id, it.measuredAt, it.pendingSync, it.valueMgdl,
                         GlucoseContext.from(it.context), it.note, t.glucoseLevel(it.valueMgdl))

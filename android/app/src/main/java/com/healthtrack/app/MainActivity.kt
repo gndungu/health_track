@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -19,16 +20,23 @@ import androidx.navigation.navOptions
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.SessionState
 import com.healthtrack.app.databinding.ActivityMainBinding
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.ui.common.AddSheet
 import com.healthtrack.app.ui.common.EntryOpener
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(session: SessionManager) : ViewModel() {
     val state = session.state
+
+    /** What the person tracks, for the + Add button. */
+    val features = session.observeCurrentFeatures()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Feature.ALL)
 }
 
 /**
@@ -75,8 +83,12 @@ class MainActivity : AppCompatActivity(), EntryOpener {
         navController = (supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment).navController
         setUpBottomNav()
         binding.fabAdd.setOnClickListener {
-            if (supportFragmentManager.findFragmentByTag(AddSheet.TAG) == null) {
-                AddSheet().show(supportFragmentManager, AddSheet.TAG)
+            val on = vm.features.value
+            when {
+                // Tracking only one thing: go straight to its entry screen.
+                on.size == 1 -> openEntry(AddSheet.entryFor(on.first()))
+                supportFragmentManager.findFragmentByTag(AddSheet.TAG) == null ->
+                    AddSheet.newInstance(on).show(supportFragmentManager, AddSheet.TAG)
             }
         }
 

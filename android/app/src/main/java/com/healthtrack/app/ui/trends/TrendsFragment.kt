@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentTrendsBinding
 import com.healthtrack.app.domain.A1cMath
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.HealthMath
 import com.healthtrack.app.ui.common.Dates
 import com.healthtrack.app.ui.common.BindingFragment
@@ -45,6 +46,13 @@ class TrendsFragment : BindingFragment<FragmentTrendsBinding>() {
                     TrendRange.QUARTER -> R.id.chip90
                 }
                 if (chipsRange.checkedChipId != chipId) chipsRange.check(chipId)
+
+                // Only the charts for what this person tracks (Settings → What I track).
+                cardGlucoseTrend.isVisible = Feature.GLUCOSE in s.features
+                cardA1cTrend.isVisible = Feature.HBA1C in s.features
+                cardBpTrend.isVisible = Feature.BLOOD_PRESSURE in s.features
+                cardMinutesTrend.isVisible = Feature.ACTIVITY in s.features
+                cardCaloriesTrend.isVisible = Feature.ACTIVITY in s.features
 
                 // Blood sugar
                 tvGlucoseSummary.text = s.glucoseOverall?.let {

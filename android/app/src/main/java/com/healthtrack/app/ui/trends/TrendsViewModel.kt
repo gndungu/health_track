@@ -6,6 +6,7 @@ import com.healthtrack.app.data.local.Hba1cEntity
 import com.healthtrack.app.data.repository.HealthRepository
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.user
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
 import com.healthtrack.app.domain.Targets
@@ -49,6 +50,8 @@ data class TrendsState(
     // HbA1c
     val latestHba1c: Hba1cEntity? = null,
     val hba1cInPeriod: List<Hba1cEntity> = emptyList(),
+    /** What the person tracks (Settings → What I track). */
+    val features: Set<Feature> = Feature.ALL,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -71,8 +74,14 @@ class TrendsViewModel @Inject constructor(
                 repo.bpInRange(u.id, from, to),
                 repo.activitiesInRange(u.id, from, to),
                 combine(repo.latestHba1c(u.id), repo.hba1cInRange(u.id, from, to)) { latest, list -> latest to list },
-                session.observeTargets(u.id),
-            ) { g, b, a, h, t ->
+                combine(session.observeTargets(u.id), session.observeFeatures(u.id)) { t, f -> t to f },
+            ) { g0, b0, a0, h0, tf ->
+                // Leave out anything switched off in Settings → What I track.
+                val (t, f) = tf
+                val g = if (Feature.GLUCOSE in f) g0 else emptyList()
+                val b = if (Feature.BLOOD_PRESSURE in f) b0 else emptyList()
+                val a = if (Feature.ACTIVITY in f) a0 else emptyList()
+                val h = if (Feature.HBA1C in f) h0 else (null to emptyList<Hba1cEntity>())
                 val gByDay = g.groupBy { Dates.toLocalDate(it.measuredAt) }
                 val bByDay = b.groupBy { Dates.toLocalDate(it.measuredAt) }
                 val aByDay = a.groupBy { Dates.toLocalDate(it.performedAt) }
@@ -102,6 +111,7 @@ class TrendsViewModel @Inject constructor(
                     activeDays = aByDay.size,
                     latestHba1c = h.first,
                     hba1cInPeriod = h.second,
+                    features = f,
                 )
             }
         }

@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentDashboardBinding
 import com.healthtrack.app.databinding.ViewMetricCardBinding
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.Verdict
 import com.healthtrack.app.ui.common.BindingFragment
 import com.healthtrack.app.ui.common.collectWhileStarted
@@ -35,6 +36,21 @@ class DashboardFragment : BindingFragment<FragmentDashboardBinding>() {
             with(binding) {
                 chipsRange.selectChoice(s.range)
                 tvPeriod.text = s.periodText
+
+                // Only the cards for what this person tracks (Settings → What I track).
+                val sugar = Feature.GLUCOSE in s.features
+                val a1c = Feature.HBA1C in s.features
+                val heart = Feature.BLOOD_PRESSURE in s.features
+                val active = Feature.ACTIVITY in s.features
+                headerSugar.isVisible = sugar || a1c
+                rowSugar1.isVisible = sugar
+                cardInRange.root.isVisible = sugar
+                cardHba1c.root.isVisible = a1c
+                rowSugar2.isVisible = sugar || a1c
+                headerHeart.isVisible = heart
+                rowHeart.isVisible = heart
+                headerActivity.isVisible = active
+                rowActivity.isVisible = active
                 cardGlucose.show("Average blood sugar", Tint.GLUCOSE, s.glucose)
                 cardFasting.show("Fasting average", Tint.GLUCOSE, s.fasting)
                 cardInRange.show("Time in range", Tint.GLUCOSE, s.inRange)

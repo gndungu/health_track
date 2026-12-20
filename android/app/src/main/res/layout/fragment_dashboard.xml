@@ -37,6 +37,7 @@
                 android:textAppearance="@style/Text.Muted" />
 
             <TextView
+                android:id="@+id/headerSugar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -44,6 +45,7 @@
                 android:textAppearance="@style/Text.Label" />
 
             <LinearLayout
+                android:id="@+id/rowSugar1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -68,6 +70,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/rowSugar2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -92,6 +95,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/headerHeart"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -99,6 +103,7 @@
                 android:textAppearance="@style/Text.Label" />
 
             <LinearLayout
+                android:id="@+id/rowHeart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -123,6 +128,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/headerActivity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -130,6 +136,7 @@
                 android:textAppearance="@style/Text.Label" />
 
             <LinearLayout
+                android:id="@+id/rowActivity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
