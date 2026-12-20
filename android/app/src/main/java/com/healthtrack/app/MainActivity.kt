@@ -19,6 +19,8 @@ import androidx.navigation.navOptions
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.SessionState
 import com.healthtrack.app.databinding.ActivityMainBinding
+import com.healthtrack.app.ui.common.AddSheet
+import com.healthtrack.app.ui.common.EntryOpener
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -37,7 +39,7 @@ class MainViewModel @Inject constructor(session: SessionManager) : ViewModel() {
  * Logging out, or an expired session, returns to login automatically.
  */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), EntryOpener {
 
     private val vm: MainViewModel by viewModels()
     private lateinit var binding: ActivityMainBinding
@@ -48,6 +50,7 @@ class MainActivity : AppCompatActivity() {
 
     private var onTabScreen = false
     private var keyboardOpen = false
+    private var currentDestination = 0
 
     private val tabIds = setOf(
         R.id.todayFragment, R.id.dashboardFragment, R.id.historyFragment, R.id.trendsFragment, R.id.settingsFragment,
@@ -71,6 +74,11 @@ class MainActivity : AppCompatActivity() {
 
         navController = (supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment).navController
         setUpBottomNav()
+        binding.fabAdd.setOnClickListener {
+            if (supportFragmentManager.findFragmentByTag(AddSheet.TAG) == null) {
+                AddSheet().show(supportFragmentManager, AddSheet.TAG)
+            }
+        }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -123,6 +131,7 @@ class MainActivity : AppCompatActivity() {
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
             onTabScreen = destination.id in tabIds
+            currentDestination = destination.id
             if (onTabScreen) binding.bottomNav.menu.findItem(destination.id)?.isChecked = true
             updateBottomNav()
         }
@@ -131,5 +140,12 @@ class MainActivity : AppCompatActivity() {
     private fun updateBottomNav() {
         // Hidden on entry screens and while the keyboard is open.
         binding.bottomNav.isVisible = onTabScreen && !keyboardOpen
+        // + Add sits on every main tab except Settings.
+        binding.fabAdd.isVisible = onTabScreen && !keyboardOpen && currentDestination != R.id.settingsFragment
+    }
+
+    /** Called by the + Add sheet and the Today tiles. */
+    override fun openEntry(@IdRes destination: Int) {
+        if (isIn(R.id.main_graph)) navController.navigate(destination)
     }
 }

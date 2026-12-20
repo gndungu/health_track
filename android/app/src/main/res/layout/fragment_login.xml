@@ -46,7 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:background="@drawable/bg_info"
-            android:textColor="@color/teal_on_container"
+            android:textColor="?attr/colorOnPrimaryContainer"
             android:padding="12dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:visibility="gone" />

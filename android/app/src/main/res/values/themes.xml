@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.HealthTrack" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Shared by light and dark: shapes, components and type. Colours are set per mode below. -->
+    <style name="Base.Theme.HealthTrack" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="materialCardViewStyle">@style/Widget.HealthTrack.Card</item>
+        <item name="textInputStyle">@style/Widget.HealthTrack.TextInput</item>
+        <item name="materialButtonStyle">@style/Widget.HealthTrack.Button</item>
+        <item name="toolbarStyle">@style/Widget.HealthTrack.Toolbar</item>
+        <item name="bottomNavigationStyle">@style/Widget.HealthTrack.BottomNav</item>
+    </style>
+
+    <style name="Theme.HealthTrack" parent="Base.Theme.HealthTrack">
         <item name="colorPrimary">@color/teal</item>
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorPrimaryContainer">@color/teal_container</item>
@@ -9,30 +26,58 @@
         <item name="colorSecondary">@color/teal</item>
         <item name="colorSecondaryContainer">@color/teal_container</item>
         <item name="colorOnSecondaryContainer">@color/teal_on_container</item>
-        <item name="android:colorBackground">@color/background</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorOnSurface">@color/on_surface</item>
-        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
-        <item name="colorOutlineVariant">@color/outline</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="materialCardViewStyle">@style/Widget.HealthTrack.Card</item>
-        <item name="textInputStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox</item>
     </style>
 
-    <style name="Widget.HealthTrack.Card" parent="Widget.Material3.CardView.Elevated">
+    <!-- Flat, rounded cards on a soft grey page -->
+    <style name="Widget.HealthTrack.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/surface</item>
-        <item name="cardElevation">1dp</item>
-        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="checkedIconTint">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Widget.HealthTrack.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxBackgroundColor">@color/surface</item>
+    </style>
+
+    <style name="Widget.HealthTrack.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <style name="Widget.HealthTrack.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">12dp</item>
+        <item name="chipMinHeight">40dp</item>
+    </style>
+
+    <style name="Widget.HealthTrack.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/Text.ToolbarTitle</item>
+        <item name="subtitleTextAppearance">@style/Text.Muted</item>
+    </style>
+
+    <style name="Widget.HealthTrack.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/surface</item>
     </style>
 
     <!-- Text styles -->
+    <style name="Text.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="Text.CardTitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Text.BigValue" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- The big number on a coloured tile -->
+    <style name="Text.TileValue" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -42,6 +87,12 @@
 
     <style name="Text.Label" parent="TextAppearance.Material3.LabelLarge" />
 
+    <!-- Section heading above a group of cards -->
+    <style name="Text.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
     <!-- A full-width form field -->
     <style name="Field">
         <item name="android:layout_width">match_parent</item>
@@ -49,7 +100,7 @@
         <item name="android:layout_marginTop">8dp</item>
     </style>
 
-    <!-- Stat cells (Today card, History summary) -->
+    <!-- Stat cells (History summary) -->
     <style name="StatCell">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -71,9 +122,14 @@
         <item name="android:textAppearance">@style/Text.Muted</item>
     </style>
 
-    <style name="BigButton" parent="Widget.Material3.Button">
+    <style name="BigButton" parent="Widget.HealthTrack.Button">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">56dp</item>
         <item name="android:layout_marginTop">16dp</item>
+    </style>
+
+    <!-- A coloured tile on Today and in the Add sheet -->
+    <style name="Tile" parent="Widget.HealthTrack.Card">
+        <item name="cardCornerRadius">22dp</item>
     </style>
 </resources>
