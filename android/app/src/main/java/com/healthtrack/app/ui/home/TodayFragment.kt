@@ -6,14 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.color.MaterialColors
 import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentTodayBinding
+import com.healthtrack.app.databinding.ItemHistoryBinding
 import com.healthtrack.app.domain.A1cMath
-import com.healthtrack.app.domain.ActivityType
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
@@ -23,8 +24,12 @@ import com.healthtrack.app.ui.common.Dates
 import com.healthtrack.app.ui.common.bindLevel
 import com.healthtrack.app.ui.common.collectWhileStarted
 import com.healthtrack.app.ui.common.openAccountScreen
+import com.healthtrack.app.ui.history.HistoryItem
+import com.healthtrack.app.ui.history.bindHistoryRow
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.LocalDate
+import java.time.LocalTime
+import java.util.Locale
 
 @AndroidEntryPoint
 class TodayFragment : BindingFragment<FragmentTodayBinding>() {
@@ -36,10 +41,11 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         with(binding) {
-            btnAddGlucose.setOnClickListener { findNavController().navigate(R.id.glucoseEntryFragment) }
-            btnAddBp.setOnClickListener { findNavController().navigate(R.id.bpEntryFragment) }
-            btnAddActivity.setOnClickListener { findNavController().navigate(R.id.activityEntryFragment) }
-            btnAddHba1c.setOnClickListener { findNavController().navigate(R.id.hba1cEntryFragment) }
+            // Tap a tile to add that kind of reading.
+            tileGlucose.setOnClickListener { findNavController().navigate(R.id.glucoseEntryFragment) }
+            tileBp.setOnClickListener { findNavController().navigate(R.id.bpEntryFragment) }
+            tileA1c.setOnClickListener { findNavController().navigate(R.id.hba1cEntryFragment) }
+            tileActivity.setOnClickListener { findNavController().navigate(R.id.activityEntryFragment) }
             btnGuestRegister.setOnClickListener { openAccountScreen(register = true) }
             btnGuestLogin.setOnClickListener { openAccountScreen(register = false) }
             toolbar.setOnMenuItemClickListener { item ->
@@ -53,9 +59,18 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
         collectWhileStarted(vm.state, ::render)
     }
 
+    private fun color(res: Int) = ContextCompat.getColor(requireContext(), res)
+
     private fun render(s: HomeState) = with(binding) {
         val unit = s.user?.glucoseUnit ?: GlucoseUnit.MG_DL
-        toolbar.title = s.user?.name?.substringBefore(' ')?.takeIf { it.isNotBlank() }?.let { "Hello, $it" } ?: "Hello"
+        val firstName = s.user?.name?.substringBefore(' ')?.takeIf { it.isNotBlank() }
+        val hour = LocalTime.now(Dates.zone).hour
+        val greeting = when (hour) {
+            in 5..11 -> "Good morning"
+            in 12..16 -> "Good afternoon"
+            else -> "Good evening"
+        }
+        toolbar.title = if (firstName != null) "$greeting, $firstName" else greeting
         toolbar.subtitle = Dates.day(LocalDate.now(Dates.zone))
 
         // Guest banner: data is on this phone only
@@ -63,7 +78,49 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
         tvGuestBanner.text = "Create a free account to back up your readings and use them on other devices. " +
             "Everything you've recorded so far will be uploaded."
 
-        // Sync icon (accounts only)
+        renderSyncIcon(s)
+        renderStatus(s)
+
+        // ---- Blood sugar tile ----
+        val g = s.latestGlucose
+        tvGlucoseValue.text = g?.let { HealthMath.format(it.valueMgdl, unit) } ?: "–"
+        tvGlucoseUnit.text = unit.label
+        badgeGlucose.root.bindLevel(g?.let { s.targets.glucoseLevel(it.valueMgdl) })
+        tvGlucoseMeta.text = g?.let {
+            "${GlucoseContext.from(it.context).label} · ${Dates.relativeDay(Dates.toLocalDate(it.measuredAt))} ${Dates.time(it.measuredAt)}"
+        } ?: "Tap to add a reading"
+
+        // ---- Blood pressure tile ----
+        val b = s.latestBp
+        tvBpValue.text = b?.let { "${it.systolic}/${it.diastolic}" } ?: "–"
+        badgeBp.root.bindLevel(b?.let { s.targets.bpLevel(it.systolic, it.diastolic) })
+        tvBpMeta.text = b?.let {
+            listOfNotNull(
+                it.pulse?.let { p -> "Pulse $p" },
+                "${Dates.relativeDay(Dates.toLocalDate(it.measuredAt))} ${Dates.time(it.measuredAt)}",
+            ).joinToString(" · ")
+        } ?: "Tap to add a reading"
+
+        // ---- HbA1c tile ----
+        val a = s.latestHba1c
+        tvA1cValue.text = a?.let { A1cMath.format(it.percent) } ?: "–"
+        badgeA1c.root.bindLevel(a?.let { s.targets.hba1cLevel(it.percent) })
+        tvA1cMeta.text = a?.let {
+            "≈ ${HealthMath.format(A1cMath.eagMgdl(it.percent), unit)} ${unit.label} average · ${Dates.day(Dates.toLocalDate(it.measuredAt))}"
+        } ?: "Tap to add a lab result"
+
+        // ---- Activity tile ----
+        tvActivityValue.text = s.todayMinutes.toString()
+        tvActivityMeta.text = if (s.todayActivities.isEmpty()) "Tap to add an activity"
+        else "${s.todayCalories} kcal · ${String.format(Locale.US, "%.1f", s.todayDistance)} km"
+
+        tvA1cEstimate.text = a1cEstimateText(s, unit)
+
+        renderTimeline(s.todayItems, unit, showPending = !s.isGuest)
+        Unit
+    }
+
+    private fun renderSyncIcon(s: HomeState) = with(binding) {
         val syncItem = toolbar.menu.findItem(R.id.action_sync)
         syncItem.isVisible = !s.isGuest
         val (icon, title) = when {
@@ -77,56 +134,45 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
             if (s.pending > 0) MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorError)
             else MaterialColors.getColor(toolbar, com.google.android.material.R.attr.colorPrimary)
         )
+    }
 
-        // Blood sugar
-        val g = s.latestGlucose
-        tvGlucoseEmpty.isVisible = g == null
-        glucoseContent.isVisible = g != null
-        if (g != null) {
-            tvGlucoseValue.text = HealthMath.format(g.valueMgdl, unit)
-            tvGlucoseUnit.text = unit.label
-            badgeGlucose.root.bindLevel(s.targets.glucoseLevel(g.valueMgdl))
-            tvGlucoseMeta.text = "${GlucoseContext.from(g.context).label} · " +
-                "${Dates.relativeDay(Dates.toLocalDate(g.measuredAt))} ${Dates.time(g.measuredAt)}"
-            tvGlucoseCount.text = "${s.todayGlucoseCount} reading(s) today"
+    private fun renderStatus(s: HomeState) = with(binding) {
+        val st = s.status
+        cardStatus.isVisible = st != null
+        if (st == null) return@with
+        val (bg, fg, icon) = when (st.kind) {
+            StatusKind.GOOD -> Triple(R.color.good_container, R.color.on_good_container, R.drawable.ic_check)
+            StatusKind.WARN -> Triple(R.color.warn_container, R.color.on_warn_container, R.drawable.ic_info)
+            StatusKind.NEUTRAL -> Triple(R.color.surface_variant, R.color.on_surface, R.drawable.ic_info)
         }
+        cardStatus.setCardBackgroundColor(color(bg))
+        ivStatus.setImageResource(icon)
+        ivStatus.setColorFilter(color(fg))
+        tvStatusTitle.text = st.title
+        tvStatusTitle.setTextColor(color(fg))
+        tvStatusBody.text = st.body
+        tvStatusBody.setTextColor(color(fg))
+    }
 
-        // HbA1c, linked to blood sugar both ways
-        val a = s.latestHba1c
-        tvA1cEmpty.isVisible = a == null
-        a1cContent.isVisible = a != null
-        if (a != null) {
-            tvA1cValue.text = A1cMath.format(a.percent)
-            tvA1cUnit.text = "%  ·  ${Math.round(A1cMath.percentToMmolMol(a.percent))} mmol/mol"
-            badgeA1c.root.bindLevel(s.targets.hba1cLevel(a.percent))
-            tvA1cMeta.text = "Lab test · ${Dates.day(Dates.toLocalDate(a.measuredAt))}"
-            tvA1cEag.text = "Matches an average blood sugar of about " +
-                "${HealthMath.format(A1cMath.eagMgdl(a.percent), unit)} ${unit.label}."
+    /** Today's records, newest first. Tap one to edit it. */
+    private fun renderTimeline(items: List<HistoryItem>, unit: GlucoseUnit, showPending: Boolean) = with(binding) {
+        llToday.removeAllViews()
+        tvTodayEmpty.isVisible = items.isEmpty()
+        val inflater = LayoutInflater.from(requireContext())
+        for (item in items) {
+            val row = ItemHistoryBinding.inflate(inflater, llToday, false)
+            bindHistoryRow(row, item, unit, showPending)
+            row.root.setOnClickListener {
+                val dest = when (item) {
+                    is HistoryItem.Glucose -> R.id.glucoseEntryFragment
+                    is HistoryItem.Bp -> R.id.bpEntryFragment
+                    is HistoryItem.Activity -> R.id.activityEntryFragment
+                    is HistoryItem.Hba1c -> R.id.hba1cEntryFragment
+                }
+                findNavController().navigate(dest, bundleOf("id" to item.id))
+            }
+            llToday.addView(row.root)
         }
-        tvA1cEstimate.text = a1cEstimateText(s, unit)
-
-        // Blood pressure
-        val b = s.latestBp
-        tvBpEmpty.isVisible = b == null
-        bpContent.isVisible = b != null
-        if (b != null) {
-            tvBpValue.text = "${b.systolic}/${b.diastolic}"
-            badgeBp.root.bindLevel(s.targets.bpLevel(b.systolic, b.diastolic))
-            tvBpMeta.text = listOfNotNull(
-                b.pulse?.let { "Pulse $it bpm" },
-                "${Dates.relativeDay(Dates.toLocalDate(b.measuredAt))} ${Dates.time(b.measuredAt)}",
-            ).joinToString(" · ")
-        }
-
-        // Activity
-        tvMinutes.text = s.todayMinutes.toString()
-        tvCalories.text = s.todayCalories.toString()
-        tvDistance.text = "%.1f".format(s.todayDistance)
-        tvActivityList.isVisible = s.todayActivities.isNotEmpty()
-        tvActivityList.text = s.todayActivities.joinToString(" · ") {
-            "${ActivityType.from(it.type).label} ${it.durationMinutes} min"
-        }
-        Unit
     }
 
     /** Estimated A1c from the user's own readings, compared with the latest lab result when there is one. */

@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="96dp">
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipsRange"
@@ -32,21 +32,21 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip7"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.HealthTrack.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="7 days" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip30"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.HealthTrack.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="30 days" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip90"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.HealthTrack.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="90 days" />

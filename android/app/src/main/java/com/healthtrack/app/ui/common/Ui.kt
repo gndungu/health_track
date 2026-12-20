@@ -100,6 +100,18 @@ fun <T : Any> ChipGroup.selectChoice(option: T) {
     children.filterIsInstance<Chip>().firstOrNull { it.tag == option }?.let { if (!it.isChecked) it.isChecked = true }
 }
 
+// ---------------- Keyboard ----------------
+
+/** Puts the cursor in this field and opens the keyboard (used when adding a new reading). */
+fun EditText.focusAndShowKeyboard() {
+    post {
+        requestFocus()
+        setSelection(text?.length ?: 0)
+        context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            ?.showSoftInput(this, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+    }
+}
+
 // ---------------- Level badge ----------------
 
 fun TextView.bindLevel(level: Level?) {
@@ -119,6 +131,14 @@ fun TextView.bindLevel(level: Level?) {
         Level.HIGH -> "High"
         Level.NORMAL -> "In range"
     }
+    // An icon as well as the word and colour, so the status never relies on colour alone.
+    val icon = when (level) {
+        Level.LOW -> R.drawable.ic_level_down
+        Level.HIGH -> R.drawable.ic_level_up
+        Level.NORMAL -> R.drawable.ic_check
+    }
+    setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+    compoundDrawableTintList = ColorStateList.valueOf(color)
     setTextColor(color)
     backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 36))
 }

@@ -21,6 +21,7 @@ import com.healthtrack.app.ui.common.BindingFragment
 import com.healthtrack.app.ui.common.bindDateTime
 import com.healthtrack.app.ui.common.collectWhileStarted
 import com.healthtrack.app.ui.common.confirm
+import com.healthtrack.app.ui.common.focusAndShowKeyboard
 import com.healthtrack.app.ui.common.onDecimalChanged
 import com.healthtrack.app.ui.common.onTextChanged
 import com.healthtrack.app.ui.common.selectChoice
@@ -28,6 +29,10 @@ import com.healthtrack.app.ui.common.setTextIfDifferent
 import com.healthtrack.app.ui.common.setupChoices
 import com.healthtrack.app.ui.common.showMessage
 import dagger.hilt.android.AndroidEntryPoint
+
+/** True when adding a new record (no "id" argument), so the keyboard can open straight away. */
+private fun BindingFragment<*>.isNewEntry(savedInstanceState: Bundle?) =
+    savedInstanceState == null && arguments?.getString("id") == null
 
 /** Shared toolbar wiring: close, save, delete (edit mode only), and leaving when done. */
 private fun BindingFragment<*>.setUpEntryToolbar(toolbar: MaterialToolbar, onSave: () -> Unit, onDelete: () -> Unit) {
@@ -75,6 +80,7 @@ class GlucoseEntryFragment : BindingFragment<FragmentGlucoseEntryBinding>() {
             etValue.onDecimalChanged(vm::onValue)
             etNote.onTextChanged(vm::onNote)
             chipsContext.setupChoices(GlucoseContext.entries, { it.label }, vm::onContext)
+            if (isNewEntry(savedInstanceState)) etValue.focusAndShowKeyboard()
         }
 
         collectWhileStarted(vm.state) { s ->
@@ -110,6 +116,7 @@ class BloodPressureEntryFragment : BindingFragment<FragmentBpEntryBinding>() {
             etDiastolic.onTextChanged(vm::onDiastolic)
             etPulse.onTextChanged(vm::onPulse)
             etNote.onTextChanged(vm::onNote)
+            if (isNewEntry(savedInstanceState)) etSystolic.focusAndShowKeyboard()
         }
 
         collectWhileStarted(vm.state) { s ->
@@ -153,6 +160,7 @@ class ActivityEntryFragment : BindingFragment<FragmentActivityEntryBinding>() {
             }
             btnUseEstimate.setOnClickListener { vm.useEstimate() }
             etNote.onTextChanged(vm::onNote)
+            if (isNewEntry(savedInstanceState)) etDuration.focusAndShowKeyboard()
         }
 
         collectWhileStarted(vm.state) { s ->
@@ -197,6 +205,7 @@ class Hba1cEntryFragment : BindingFragment<FragmentHba1cEntryBinding>() {
             chipsUnit.setupChoices(A1cInputUnit.entries, { it.label }, vm::onInputUnit)
             etValue.onDecimalChanged(vm::onValue)
             etNote.onTextChanged(vm::onNote)
+            if (isNewEntry(savedInstanceState)) etValue.focusAndShowKeyboard()
         }
 
         collectWhileStarted(vm.state) { s ->
