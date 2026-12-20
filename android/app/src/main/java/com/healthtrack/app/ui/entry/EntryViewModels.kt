@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalTime
 import java.util.Locale
 import javax.inject.Inject
 
@@ -51,6 +52,8 @@ class GlucoseEntryViewModel @Inject constructor(
         viewModelScope.launch {
             val unit = session.currentUser()?.glucoseUnit ?: GlucoseUnit.MG_DL
             _state.update { it.copy(unit = unit) }
+            // New reading: guess the tag from the time of day (the user can change it).
+            if (id == null) _state.update { it.copy(context = contextFor(LocalTime.now())) }
             id?.let { repo.getGlucose(it) }?.let { e ->
                 _state.update {
                     it.copy(
@@ -96,6 +99,13 @@ class GlucoseEntryViewModel @Inject constructor(
             _state.update { it.copy(done = true) }
         }
     }
+}
+
+/** Early morning is usually fasting, late evening is bedtime; otherwise "Random". */
+private fun contextFor(time: LocalTime): GlucoseContext = when (time.hour) {
+    in 4..9 -> GlucoseContext.FASTING
+    in 21..23, in 0..3 -> GlucoseContext.BEDTIME
+    else -> GlucoseContext.RANDOM
 }
 
 // ======================= Blood pressure =======================

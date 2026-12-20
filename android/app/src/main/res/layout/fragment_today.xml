@@ -14,13 +14,16 @@
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="96dp">
 
             <!-- ============ Guest banner ============ -->
             <com.google.android.material.card.MaterialCardView
@@ -74,64 +77,104 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ============ Blood sugar ============ -->
+            <!-- ============ How this week is going ============ -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardStatus"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_variant">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:padding="16dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/ivStatus"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_info" />
 
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_drop"
-                            app:tint="@color/glucose" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
-                            android:layout_width="0dp"
+                            android:id="@+id/tvStatusTitle"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:text="Blood sugar"
-                            android:textAppearance="@style/Text.CardTitle" />
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textStyle="bold" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddGlucose"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
+                        <TextView
+                            android:id="@+id/tvStatusBody"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="+ Add reading" />
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="?attr/textAppearanceBodySmall" />
                     </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                    <TextView
-                        android:id="@+id/tvGlucoseEmpty"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="No readings yet"
-                        android:textAppearance="@style/Text.Muted" />
+            <!-- ============ Latest readings: tap a tile to add one ============ -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tileGlucose"
+                    style="@style/Tile"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/glucose_container">
 
                     <LinearLayout
-                        android:id="@+id/glucoseContent"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:visibility="gone">
+                        android:padding="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_drop"
+                                app:tint="@color/glucose" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:text="Blood sugar"
+                                android:textAppearance="?attr/textAppearanceLabelLarge"
+                                android:textColor="@color/on_glucose_container" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
 
@@ -139,209 +182,80 @@
                                 android:id="@+id/tvGlucoseValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textAppearance="@style/Text.BigValue" />
+                                android:text="–"
+                                android:textAppearance="@style/Text.TileValue"
+                                android:textColor="@color/on_glucose_container" />
 
                             <TextView
                                 android:id="@+id/tvGlucoseUnit"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:layout_marginBottom="6dp"
-                                android:layout_weight="1" />
-
-                            <include
-                                android:id="@+id/badgeGlucose"
-                                layout="@layout/view_badge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginBottom="8dp" />
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="5dp"
+                                android:textAppearance="?attr/textAppearanceLabelMedium"
+                                android:textColor="@color/on_glucose_container" />
                         </LinearLayout>
+
+                        <include
+                            android:id="@+id/badgeGlucose"
+                            layout="@layout/view_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
 
                         <TextView
                             android:id="@+id/tvGlucoseMeta"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Muted" />
-
-                        <TextView
-                            android:id="@+id/tvGlucoseCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceBodySmall" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- ============ HbA1c (linked to blood sugar) ============ -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_lab"
-                            app:tint="@color/hba1c" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:text="HbA1c"
-                            android:textAppearance="@style/Text.CardTitle" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddHba1c"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="+ Add result" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvA1cEmpty"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="No lab results yet"
-                        android:textAppearance="@style/Text.Muted" />
-
-                    <LinearLayout
-                        android:id="@+id/a1cContent"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="bottom"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvA1cValue"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/Text.BigValue" />
-
-                            <TextView
-                                android:id="@+id/tvA1cUnit"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:layout_marginBottom="6dp"
-                                android:layout_weight="1" />
-
-                            <include
-                                android:id="@+id/badgeA1c"
-                                layout="@layout/view_badge"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginBottom="8dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvA1cMeta"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Muted" />
-
-                        <TextView
-                            android:id="@+id/tvA1cEag"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
-                            android:textAppearance="?attr/textAppearanceBodyMedium" />
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/on_glucose_container" />
                     </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Estimate from the readings the user logs themselves -->
-                    <TextView
-                        android:id="@+id/tvA1cEstimate"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_info"
-                        android:padding="12dp"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="@color/teal_on_container" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- ============ Blood pressure ============ -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tileBp"
+                    style="@style/Tile"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/pressure_container">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_heart"
-                            app:tint="@color/pressure" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:text="Blood pressure"
-                            android:textAppearance="@style/Text.CardTitle" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddBp"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="+ Add reading" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvBpEmpty"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="No readings yet"
-                        android:textAppearance="@style/Text.Muted" />
-
-                    <LinearLayout
-                        android:id="@+id/bpContent"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:visibility="gone">
+                        android:padding="14dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_heart"
+                                app:tint="@color/pressure" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:text="Blood pressure"
+                                android:textAppearance="?attr/textAppearanceLabelLarge"
+                                android:textColor="@color/on_pressure_container" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
                             android:gravity="bottom"
                             android:orientation="horizontal">
 
@@ -349,129 +263,244 @@
                                 android:id="@+id/tvBpValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textAppearance="@style/Text.BigValue" />
+                                android:text="–"
+                                android:textAppearance="@style/Text.TileValue"
+                                android:textColor="@color/on_pressure_container" />
+
+                            <TextView
+                                android:id="@+id/tvBpUnit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="5dp"
+                            android:text="mmHg"
+                                android:textAppearance="?attr/textAppearanceLabelMedium"
+                                android:textColor="@color/on_pressure_container" />
+                        </LinearLayout>
+
+                        <include
+                            android:id="@+id/badgeBp"
+                            layout="@layout/view_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                        <TextView
+                            android:id="@+id/tvBpMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/on_pressure_container" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tileA1c"
+                    style="@style/Tile"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/hba1c_container">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_lab"
+                                app:tint="@color/hba1c" />
 
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:layout_marginBottom="6dp"
+                                android:layout_marginStart="6dp"
                                 android:layout_weight="1"
-                                android:text="mmHg" />
+                                android:text="HbA1c"
+                                android:textAppearance="?attr/textAppearanceLabelLarge"
+                                android:textColor="@color/on_hba1c_container" />
+                        </LinearLayout>
 
-                            <include
-                                android:id="@+id/badgeBp"
-                                layout="@layout/view_badge"
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="bottom"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvA1cValue"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginBottom="8dp" />
+                                android:text="–"
+                                android:textAppearance="@style/Text.TileValue"
+                                android:textColor="@color/on_hba1c_container" />
+
+                            <TextView
+                                android:id="@+id/tvA1cUnit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="5dp"
+                            android:text="%"
+                                android:textAppearance="?attr/textAppearanceLabelMedium"
+                                android:textColor="@color/on_hba1c_container" />
+                        </LinearLayout>
+
+                        <include
+                            android:id="@+id/badgeA1c"
+                            layout="@layout/view_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                        <TextView
+                            android:id="@+id/tvA1cMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/on_hba1c_container" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/tileActivity"
+                    style="@style/Tile"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/activity_container">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_activity"
+                                app:tint="@color/activity" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:text="Active today"
+                                android:textAppearance="?attr/textAppearanceLabelLarge"
+                                android:textColor="@color/on_activity_container" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="bottom"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvActivityValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="–"
+                                android:textAppearance="@style/Text.TileValue"
+                                android:textColor="@color/on_activity_container" />
+
+                            <TextView
+                                android:id="@+id/tvActivityUnit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:layout_marginBottom="5dp"
+                            android:text="min"
+                                android:textAppearance="?attr/textAppearanceLabelMedium"
+                                android:textColor="@color/on_activity_container" />
                         </LinearLayout>
 
                         <TextView
-                            android:id="@+id/tvBpMeta"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvActivityMeta"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/Text.Muted" />
+                            android:layout_marginTop="6dp"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="@color/on_activity_container" />
                     </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-            <!-- ============ Activity ============ -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- Estimated HbA1c from the user's own readings -->
+            <TextView
+                android:id="@+id/tvA1cEstimate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_info"
+                android:drawablePadding="10dp"
+                android:padding="14dp"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnPrimaryContainer" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+            <!-- ============ Today's timeline ============ -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Today"
+                android:textAppearance="@style/Text.Section" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+            <LinearLayout
+                android:id="@+id/llToday"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_activity"
-                            app:tint="@color/activity" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:text="Activity today"
-                            android:textAppearance="@style/Text.CardTitle" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddActivity"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="+ Add activity" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <LinearLayout style="@style/StatCell">
-
-                            <TextView
-                                android:id="@+id/tvMinutes"
-                                style="@style/StatValue" />
-
-                            <TextView
-                                style="@style/StatLabel"
-                                android:text="minutes" />
-                        </LinearLayout>
-
-                        <LinearLayout style="@style/StatCell">
-
-                            <TextView
-                                android:id="@+id/tvCalories"
-                                style="@style/StatValue" />
-
-                            <TextView
-                                style="@style/StatLabel"
-                                android:text="kcal" />
-                        </LinearLayout>
-
-                        <LinearLayout style="@style/StatCell">
-
-                            <TextView
-                                android:id="@+id/tvDistance"
-                                style="@style/StatValue" />
-
-                            <TextView
-                                style="@style/StatLabel"
-                                android:text="km" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvActivityList"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:textAppearance="@style/Text.Muted"
-                        android:visibility="gone" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:id="@+id/tvTodayEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Nothing logged yet today. Tap a tile above or + Add."
+                android:textAppearance="@style/Text.Muted"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Ranges use your targets from Settings. This app is a tracking tool, not medical advice — talk to your doctor about your readings."
+                android:layout_marginTop="20dp"
+                android:text="Ranges use your targets from Settings. This app is a tracking tool, not medical advice. Talk to your doctor about your readings."
                 android:textAppearance="@style/Text.Muted" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

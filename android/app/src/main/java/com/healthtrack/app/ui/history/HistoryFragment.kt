@@ -266,8 +266,13 @@ class HistoryFragment : BindingFragment<FragmentHistoryBinding>() {
         val n = keys.size
         Snackbar.make(binding.root, if (n == 1) "Record deleted" else "$n records deleted", UNDO_MS)
             .setAction("Undo") { vm.undo(keys) }
-            .setAnchorView(requireActivity().findViewById<View>(R.id.bottomNav)) // sit above the tab bar
+            .setAnchorView(undoAnchor()) // sit above the + Add button and the tab bar
             .show()
+    }
+
+    private fun undoAnchor(): View? {
+        val fab = requireActivity().findViewById<View>(R.id.fabAdd)
+        return if (fab != null && fab.isShown) fab else requireActivity().findViewById(R.id.bottomNav)
     }
 
     /** Swipe a record left to delete it (Undo appears straight away). */
@@ -348,45 +353,6 @@ class HistoryFragment : BindingFragment<FragmentHistoryBinding>() {
     }
 }
 
-// ======================= Row binding (shared by both views) =======================
-
-private data class Row(val icon: Int, val color: Int, val title: String, val subtitle: String, val note: String?)
-
-private fun bindHistoryRow(b: ItemHistoryBinding, item: HistoryItem, unit: GlucoseUnit, showPending: Boolean) {
-    val ctx = b.root.context
-    b.ivPending.isVisible = showPending && item.pending
-    val (icon, color, title, subtitle, note) = when (item) {
-        is HistoryItem.Glucose -> Row(
-            R.drawable.ic_drop, R.color.glucose,
-            "${HealthMath.format(item.mgdl, unit)} ${unit.label}",
-            item.context.label, item.note,
-        ).also { b.badge.root.bindLevel(item.level) }
-        is HistoryItem.Bp -> Row(
-            R.drawable.ic_heart, R.color.pressure,
-            "${item.sys}/${item.dia} mmHg",
-            item.pulse?.let { "Pulse $it bpm" } ?: "Blood pressure", item.note,
-        ).also { b.badge.root.bindLevel(item.level) }
-        is HistoryItem.Activity -> Row(
-            R.drawable.ic_activity, R.color.activity,
-            "${item.type.label} · ${item.minutes} min",
-            listOfNotNull(item.km?.let { "%.1f km".format(it) }, "${item.kcal} kcal").joinToString(" · "),
-            item.note,
-        ).also { b.badge.root.bindLevel(null) }
-        is HistoryItem.Hba1c -> Row(
-            R.drawable.ic_lab, R.color.hba1c,
-            "HbA1c ${A1cMath.describe(item.percent)}",
-            "≈ average ${HealthMath.format(A1cMath.eagMgdl(item.percent), unit)} ${unit.label}",
-            item.note,
-        ).also { b.badge.root.bindLevel(item.level) }
-    }
-    b.ivIcon.setImageResource(icon)
-    b.ivIcon.setColorFilter(ContextCompat.getColor(ctx, color))
-    b.tvTitle.text = title
-    b.tvSubtitle.text = "${Dates.time(item.time)} · $subtitle"
-    b.tvNote.text = note
-    b.tvNote.isVisible = !note.isNullOrBlank()
-}
-
 /** By-day list. */
 private class HistoryAdapter(
     private val onClick: (HistoryItem) -> Unit,
@@ -464,8 +430,11 @@ private class RecordsAdapter(
                 val b = (holder as EntryVH).b
                 val item = row.item
                 bindHistoryRow(b, item, unit, showPending)
+                val isSelected = item.key in selected
                 b.root.isCheckable = true
-                b.root.isChecked = item.key in selected
+                b.root.isChecked = isSelected
+                // A clear outline as well as the tick, so selected records stand out.
+                b.root.strokeWidth = if (isSelected) (2 * b.root.resources.displayMetrics.density).toInt() else 0
                 b.root.setOnClickListener { onClick(item) }
                 b.root.setOnLongClickListener { onLongClick(item); true }
             }
