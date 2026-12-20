@@ -125,6 +125,7 @@
             <!-- ============ Latest readings: tap a tile to add one ============ -->
 
             <LinearLayout
+                android:id="@+id/rowTiles1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -296,6 +297,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/rowTiles2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
