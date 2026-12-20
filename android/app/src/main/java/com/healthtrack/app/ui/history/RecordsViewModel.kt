@@ -11,6 +11,7 @@ import com.healthtrack.app.data.session.GUEST_USER_ID
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.user
 import com.healthtrack.app.domain.ActivityType
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.Targets
@@ -35,6 +36,14 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 enum class RecordsMode { LIST, DAY }
+
+/** The record type that belongs to each feature. */
+fun Feature.recordKind(): RecordKind = when (this) {
+    Feature.GLUCOSE -> RecordKind.GLUCOSE
+    Feature.HBA1C -> RecordKind.HBA1C
+    Feature.BLOOD_PRESSURE -> RecordKind.BLOOD_PRESSURE
+    Feature.ACTIVITY -> RecordKind.ACTIVITY
+}
 
 enum class TypeFilter(val label: String, val kinds: Set<RecordKind>) {
     ALL("All", RecordKind.entries.toSet()),
@@ -66,6 +75,8 @@ data class RecordsState(
     val counts: Map<RecordKind, Int> = emptyMap(),
     val selected: Set<RecordKey> = emptySet(),
     val loaded: Boolean = false,
+    /** Type chips to show: "All" plus each tracked feature. */
+    val availableTypes: List<TypeFilter> = TypeFilter.entries,
 ) {
     val total: Int get() = counts.values.sum()
     val selecting: Boolean get() = selected.isNotEmpty()
@@ -103,7 +114,12 @@ class RecordsViewModel @Inject constructor(
         val customFrom: LocalDate? = null,
         val customTo: LocalDate? = null,
     ) {
-        fun toQuery(): RecordQuery {
+        /** The type filter in effect: falls back to All if the chosen type has been switched off. */
+        fun effectiveType(enabled: Set<RecordKind>): TypeFilter =
+            if (type != TypeFilter.ALL && type.kinds.none { it in enabled }) TypeFilter.ALL else type
+
+        fun toQuery(features: Set<Feature>): RecordQuery {
+            val enabled = features.map { it.recordKind() }.toSet()
             val today = LocalDate.now(Dates.zone)
             val from = when {
                 range == RangeFilter.CUSTOM && customFrom != null -> Dates.startOfDay(customFrom)
@@ -111,7 +127,8 @@ class RecordsViewModel @Inject constructor(
                 else -> 0L
             }
             val to = if (range == RangeFilter.CUSTOM && customTo != null) Dates.endOfDay(customTo) else Dates.endOfDay(today)
-            return RecordQuery(type.kinds, from, to)
+            // Never include record types switched off in Settings → What I track.
+            return RecordQuery(effectiveType(enabled).kinds intersect enabled, from, to)
         }
     }
 
@@ -128,24 +145,30 @@ class RecordsViewModel @Inject constructor(
     private val limit = MutableStateFlow(PAGE)
     private val selected = MutableStateFlow<Set<RecordKey>>(emptySet())
     private val mode = MutableStateFlow(RecordsMode.LIST)
+    private val features = session.observeCurrentFeatures()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Feature.ALL)
 
     private val _events = Channel<RecordsEvent>(Channel.BUFFERED)
     val events: Flow<RecordsEvent> = _events.receiveAsFlow()
 
     private val user = session.state.map { it.user }.filterNotNull().distinctUntilChanged()
 
-    private val loaded: Flow<Loaded> = combine(user, filter, limit) { u, f, l -> Triple(u, f, l) }
-        .flatMapLatest { (u, f, l) ->
-            val q = f.toQuery()
+    private data class Inputs(val user: com.healthtrack.app.domain.UserProfile, val filter: Filter, val limit: Int, val features: Set<Feature>)
+
+    private val loaded: Flow<Loaded> = combine(user, filter, limit, features) { u, f, l, fe -> Inputs(u, f, l, fe) }
+        .flatMapLatest { (u, f, l, fe) ->
+            val q = f.toQuery(fe)
             combine(repo.observe(u.id, q, l), repo.observeCounts(u.id, q), session.observeTargets(u.id)) { rows, counts, t ->
                 Loaded(rows, counts, t, u.glucoseUnit, u.id == GUEST_USER_ID, l)
             }
         }
 
-    val state: StateFlow<RecordsState> = combine(loaded, filter, selected, mode) { d, f, sel, m ->
+    val state: StateFlow<RecordsState> = combine(loaded, filter, selected, mode, features) { d, f, sel, m, fe ->
+        val enabled = fe.map { it.recordKind() }.toSet()
         RecordsState(
             mode = m,
-            type = f.type,
+            type = f.effectiveType(enabled),
+            availableTypes = TypeFilter.entries.filter { it == TypeFilter.ALL || it.kinds.any { k -> k in enabled } },
             range = f.range,
             customFrom = f.customFrom,
             customTo = f.customTo,
@@ -203,7 +226,7 @@ class RecordsViewModel @Inject constructor(
     fun selectAll() {
         viewModelScope.launch {
             val uid = session.currentUser()?.id ?: return@launch
-            selected.value = repo.keys(uid, filter.value.toQuery()).toSet()
+            selected.value = repo.keys(uid, filter.value.toQuery(features.value)).toSet()
         }
     }
 
@@ -218,7 +241,7 @@ class RecordsViewModel @Inject constructor(
     fun requestDeleteAll() {
         viewModelScope.launch {
             val uid = session.currentUser()?.id ?: return@launch
-            val keys = repo.keys(uid, filter.value.toQuery())
+            val keys = repo.keys(uid, filter.value.toQuery(features.value))
             if (keys.isNotEmpty()) _events.send(RecordsEvent.ConfirmDelete(keys))
         }
     }

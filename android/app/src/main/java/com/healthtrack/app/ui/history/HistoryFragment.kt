@@ -63,6 +63,9 @@ class HistoryFragment : BindingFragment<FragmentHistoryBinding>() {
 
     private lateinit var recordsAdapter: RecordsAdapter
 
+    /** The type chips currently shown; rebuilt when tracked features change. */
+    private var shownTypes: List<TypeFilter>? = null
+
     /** While records are selected, Back clears the selection instead of leaving the screen. */
     private val clearSelectionOnBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = vm.clearSelection()
@@ -145,7 +148,7 @@ class HistoryFragment : BindingFragment<FragmentHistoryBinding>() {
         })
         ItemTouchHelper(SwipeToDelete()).attachToRecyclerView(rvRecords)
 
-        chipsType.setupChoices(TypeFilter.entries, { it.label }, vm::setType)
+        shownTypes = null // chips are built in render(), from the tracked features
         chipsRange.setupChoices(RangeFilter.entries, { it.label }) { r ->
             // "Custom…" opens a date-range picker; the filter changes only once dates are picked.
             if (r == RangeFilter.CUSTOM) {
@@ -166,6 +169,10 @@ class HistoryFragment : BindingFragment<FragmentHistoryBinding>() {
         listContainer.isVisible = s.mode == RecordsMode.LIST
         dayContainer.isVisible = s.mode == RecordsMode.DAY
 
+        if (s.availableTypes != shownTypes) {
+            chipsType.setupChoices(s.availableTypes, { it.label }, vm::setType)
+            shownTypes = s.availableTypes
+        }
         chipsType.selectChoice(s.type)
         chipsRange.selectChoice(s.range)
         tvCustomRange.isVisible = s.range == RangeFilter.CUSTOM && s.customFrom != null

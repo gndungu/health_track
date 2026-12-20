@@ -12,6 +12,7 @@ import com.healthtrack.app.data.session.user
 import com.healthtrack.app.domain.A1cMath
 import com.healthtrack.app.domain.Change
 import com.healthtrack.app.domain.Direction
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
@@ -62,6 +63,8 @@ data class DashboardState(
     val pulse: Metric? = null,
     val minutes: Metric? = null,
     val calories: Metric? = null,
+    /** What the person tracks (Settings → What I track). */
+    val features: Set<Feature> = Feature.ALL,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -85,8 +88,8 @@ class DashboardViewModel @Inject constructor(
                 repo.bpInRange(u.id, from, to),
                 repo.activitiesInRange(u.id, from, to),
                 repo.hba1cInRange(u.id, 0L, to), // lab results are months apart, so use them all
-                session.observeTargets(u.id),
-            ) { g, b, a, h, t -> build(r, p, u.glucoseUnit, t, g, b, a, h) }
+                combine(session.observeTargets(u.id), session.observeFeatures(u.id)) { t, f -> t to f },
+            ) { g, b, a, h, tf -> build(r, p, u.glucoseUnit, tf.first, tf.second, g, b, a, h) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardState())
 
@@ -108,10 +111,15 @@ private class Periods(today: LocalDate, days: Long) {
 private const val NO_DATA = "–"
 
 private fun build(
-    r: DashRange, p: Periods, unit: GlucoseUnit, t: Targets,
-    glucose: List<GlucoseEntity>, bp: List<BloodPressureEntity>,
-    acts: List<ActivityEntity>, a1c: List<Hba1cEntity>,
+    r: DashRange, p: Periods, unit: GlucoseUnit, t: Targets, features: Set<Feature>,
+    allGlucose: List<GlucoseEntity>, allBp: List<BloodPressureEntity>,
+    allActs: List<ActivityEntity>, allA1c: List<Hba1cEntity>,
 ): DashboardState {
+    // Leave out anything switched off in Settings → What I track.
+    val glucose = if (Feature.GLUCOSE in features) allGlucose else emptyList()
+    val bp = if (Feature.BLOOD_PRESSURE in features) allBp else emptyList()
+    val acts = if (Feature.ACTIVITY in features) allActs else emptyList()
+    val a1c = if (Feature.HBA1C in features) allA1c else emptyList()
     val (gNow, gPrev) = glucose.partition { p.isCurrent(it.measuredAt) }
     val (bNow, bPrev) = bp.partition { p.isCurrent(it.measuredAt) }
     val (aNow, aPrev) = acts.partition { p.isCurrent(it.performedAt) }
@@ -129,6 +137,7 @@ private fun build(
         pulse = pulseCard(bNow, bPrev, before),
         minutes = minutesCard(aNow, aPrev, r.days, before),
         calories = caloriesCard(aNow, aPrev, before),
+        features = features,
     )
 }
 
