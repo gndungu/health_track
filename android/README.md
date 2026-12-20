@@ -19,6 +19,7 @@ Data is organized by date and synced to your own backend server.
 - **Records:** every record you've collected, newest first, grouped by date. Filter by type (blood sugar, HbA1c, blood pressure, activity) and by period (7, 30, 90 days, all time or custom dates). A **By day** view keeps the day-by-day list with a daily summary.
 - **Delete records:** swipe a record left to delete it, or long-press to select several (with *Select all*) and delete them together. *Delete all shown…* removes everything the filters match. Deleting 20 or more records asks you to type the number to confirm. Every delete offers **Undo**, and deletions sync to the server and your other devices.
 - **Trends:** 7-, 30- and 90-day charts for sugar, BP, active minutes and calories, drawn against your target lines
+- **What I track:** in Settings, switch blood sugar, HbA1c, blood pressure and activity on or off. Anything switched off is hidden everywhere: Today tiles, the + Add sheet, Dashboard, Records (list, filters, by day) and Trends. Past readings are kept and still sync, so switching back on brings everything back. At least one must stay on; with only one on, + Add opens its entry screen directly. Saved per person, and carried over when a guest creates an account.
 - **Personal target ranges:** set in Settings (defaults are general guidelines)
 - **Offline-first sync:** everything saves to the phone instantly and uploads in the background when online. Changes from your other devices are pulled every hour, on app start, and when you tap the sync icon.
 

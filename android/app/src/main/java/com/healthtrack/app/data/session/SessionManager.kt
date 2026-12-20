@@ -9,17 +9,23 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.Targets
 import com.healthtrack.app.domain.UserProfile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -92,6 +98,7 @@ class SessionManager @Inject constructor(
         fun sysLow(uid: String) = intPreferencesKey("t_syslow_$uid")
         fun diaLow(uid: String) = intPreferencesKey("t_dialow_$uid")
         fun a1cHigh(uid: String) = doublePreferencesKey("t_a1chigh_$uid")
+        fun features(uid: String) = stringSetPreferencesKey("features_$uid")
     }
 
     val state: StateFlow<SessionState> = store.data
@@ -169,6 +176,7 @@ class SessionManager @Inject constructor(
             move(Keys.sysLow(g), Keys.sysLow(toUserId))
             move(Keys.diaLow(g), Keys.diaLow(toUserId))
             move(Keys.a1cHigh(g), Keys.a1cHigh(toUserId))
+            move(Keys.features(g), Keys.features(toUserId))
         }
     }
 
@@ -250,5 +258,23 @@ class SessionManager @Inject constructor(
             p[Keys.diaLow(userId)] = t.diastolicLow
             p[Keys.a1cHigh(userId)] = t.hba1cHigh
         }
+    }
+
+    // ---------------- What the person tracks ----------------
+
+    /** Which features this person uses. Defaults to everything. */
+    fun observeFeatures(userId: String): Flow<Set<Feature>> =
+        store.data.map { Feature.parse(it[Keys.features(userId)]) }.distinctUntilChanged()
+
+    /** Features for whoever is using the app right now (logged in or guest). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeCurrentFeatures(): Flow<Set<Feature>> =
+        state.map { it.user?.id }.distinctUntilChanged()
+            .flatMapLatest { uid -> if (uid == null) flowOf(Feature.ALL) else observeFeatures(uid) }
+
+    /** Saves the choice. At least one feature must stay on. */
+    suspend fun saveFeatures(userId: String, features: Set<Feature>) {
+        require(features.isNotEmpty()) { "Keep at least one feature on" }
+        store.edit { it[Keys.features(userId)] = features.map { f -> f.name }.toSet() }
     }
 }

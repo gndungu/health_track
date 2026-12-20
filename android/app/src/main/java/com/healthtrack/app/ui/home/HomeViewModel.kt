@@ -11,6 +11,7 @@ import com.healthtrack.app.data.session.GUEST_USER_ID
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.data.session.user
 import com.healthtrack.app.domain.ActivityType
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.Level
 import com.healthtrack.app.domain.Targets
@@ -50,6 +51,8 @@ data class HomeState(
     val glucose90Avg: Double? = null,
     val glucose90Count: Int = 0,
     val status: WeekStatus? = null,
+    /** What the person tracks (Settings → What I track). */
+    val features: Set<Feature> = Feature.ALL,
     val pending: Int = 0,
     val syncStatus: SyncStatus = SyncStatus.IDLE,
 ) {
@@ -59,6 +62,13 @@ data class HomeState(
     val todayCalories get() = todayActivities.sumOf { it.caloriesBurned }
     val todayDistance get() = todayActivities.sumOf { it.distanceKm ?: 0.0 }
 }
+
+private data class Latest(
+    val glucose: GlucoseEntity?,
+    val bp: BloodPressureEntity?,
+    val hba1c: Hba1cEntity?,
+    val features: Set<Feature>,
+)
 
 private data class Lists(
     val glucose90: List<GlucoseEntity>,
@@ -85,7 +95,9 @@ class HomeViewModel @Inject constructor(
         // HbA1c reflects about 3 months, so compare it with the last 90 days of readings.
         val from90 = Dates.startOfDay(today.minusDays(89))
 
-        val latest = combine(repo.latestGlucose(u.id), repo.latestBp(u.id), repo.latestHba1c(u.id)) { g, b, h -> Triple(g, b, h) }
+        val latest = combine(
+            repo.latestGlucose(u.id), repo.latestBp(u.id), repo.latestHba1c(u.id), session.observeFeatures(u.id),
+        ) { g, b, h, f -> Latest(g, b, h, f) }
         val lists = combine(
             repo.glucoseInRange(u.id, from90, to),
             repo.bpInRange(u.id, from7, to),
@@ -94,21 +106,30 @@ class HomeViewModel @Inject constructor(
         ) { g, b, a, h -> Lists(g, b, a, h) }
         val meta = combine(session.observeTargets(u.id), repo.pendingCount(u.id), sync.observeStatus()) { t, p, st -> Triple(t, p, st) }
 
-        combine(latest, lists, meta) { l, d, m ->
+        combine(latest, lists, meta) { l, all, m ->
             val t = m.first
+            val f = l.features
+            // Leave out anything the person has switched off, so it never shows or counts.
+            val d = Lists(
+                glucose90 = if (Feature.GLUCOSE in f) all.glucose90 else emptyList(),
+                bp7 = if (Feature.BLOOD_PRESSURE in f) all.bp7 else emptyList(),
+                acts7 = if (Feature.ACTIVITY in f) all.acts7 else emptyList(),
+                a1cToday = if (Feature.HBA1C in f) all.a1cToday else emptyList(),
+            )
             val g7 = d.glucose90.filter { it.measuredAt >= from7 }
             val actsToday = d.acts7.filter { it.performedAt >= dayStart }
             HomeState(
                 user = u,
                 targets = t,
-                latestGlucose = l.first,
-                latestBp = l.second,
-                latestHba1c = l.third,
+                latestGlucose = l.glucose,
+                latestBp = l.bp,
+                latestHba1c = l.hba1c,
                 todayItems = todayItems(d, dayStart, t),
                 todayActivities = actsToday,
                 glucose90Avg = d.glucose90.takeIf { it.isNotEmpty() }?.map { it.valueMgdl }?.average(),
                 glucose90Count = d.glucose90.size,
                 status = weekStatus(g7, d.bp7, d.acts7, t),
+                features = f,
                 pending = m.second,
                 syncStatus = m.third,
             )

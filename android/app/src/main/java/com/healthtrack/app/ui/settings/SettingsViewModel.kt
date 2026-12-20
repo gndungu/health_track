@@ -9,6 +9,7 @@ import com.healthtrack.app.data.repository.Outcome
 import com.healthtrack.app.data.session.GUEST_USER_ID
 import com.healthtrack.app.data.session.SessionManager
 import com.healthtrack.app.domain.A1cMath
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
 import com.healthtrack.app.domain.Targets
@@ -73,6 +74,26 @@ class SettingsViewModel @Inject constructor(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SyncInfo())
+
+    /** What this person tracks; switches in "What I track". */
+    val features: StateFlow<Set<Feature>> = session.observeCurrentFeatures()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Feature.ALL)
+
+    /**
+     * Turns a feature on or off everywhere. Returns false (and changes nothing)
+     * when it would turn off the last one, because the app needs something to show.
+     */
+    fun setFeature(feature: Feature, on: Boolean): Boolean {
+        val current = features.value
+        val next = if (on) current + feature else current - feature
+        if (next == current) return true
+        if (next.isEmpty()) return false
+        viewModelScope.launch {
+            val uid = session.currentUser()?.id ?: return@launch
+            session.saveFeatures(uid, next)
+        }
+        return true
+    }
 
     init { load() }
 

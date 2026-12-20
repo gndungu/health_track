@@ -15,6 +15,7 @@ import com.healthtrack.app.R
 import com.healthtrack.app.databinding.FragmentTodayBinding
 import com.healthtrack.app.databinding.ItemHistoryBinding
 import com.healthtrack.app.domain.A1cMath
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseContext
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.domain.HealthMath
@@ -80,6 +81,16 @@ class TodayFragment : BindingFragment<FragmentTodayBinding>() {
 
         renderSyncIcon(s)
         renderStatus(s)
+
+        // Only the tiles for what this person tracks (Settings → What I track).
+        tileGlucose.isVisible = Feature.GLUCOSE in s.features
+        tileBp.isVisible = Feature.BLOOD_PRESSURE in s.features
+        tileA1c.isVisible = Feature.HBA1C in s.features
+        tileActivity.isVisible = Feature.ACTIVITY in s.features
+        rowTiles1.isVisible = tileGlucose.isVisible || tileBp.isVisible
+        rowTiles2.isVisible = tileA1c.isVisible || tileActivity.isVisible
+        // The HbA1c estimate needs both blood sugar readings and HbA1c.
+        tvA1cEstimate.isVisible = Feature.GLUCOSE in s.features && Feature.HBA1C in s.features
 
         // ---- Blood sugar tile ----
         val g = s.latestGlucose

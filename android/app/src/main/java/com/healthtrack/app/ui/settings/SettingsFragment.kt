@@ -7,8 +7,11 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.snackbar.Snackbar
 import com.healthtrack.app.BuildConfig
 import com.healthtrack.app.databinding.FragmentSettingsBinding
+import com.healthtrack.app.domain.Feature
 import com.healthtrack.app.domain.GlucoseUnit
 import com.healthtrack.app.sync.SyncStatus
 import com.healthtrack.app.ui.common.BindingFragment
@@ -58,6 +61,16 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>() {
                     "Delete forever",
                 ) { vm.deleteAccount() }
             }
+            // What I track: each switch saves straight away.
+            featureSwitches().forEach { (feature, sw) ->
+                sw.setOnCheckedChangeListener { button, isChecked ->
+                    if (!vm.setFeature(feature, isChecked)) {
+                        button.isChecked = true // the last one can't be turned off
+                        Snackbar.make(root, "Keep at least one thing turned on.", Snackbar.LENGTH_SHORT).show()
+                    }
+                }
+            }
+
             tvServer.text = "Server: ${BuildConfig.BASE_URL}"
             tvVersion.text = "HealthTrack ${BuildConfig.VERSION_NAME}"
         }
@@ -100,6 +113,23 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>() {
             }
         }
 
+        collectWhileStarted(vm.features) { on ->
+            featureSwitches().forEach { (feature, sw) ->
+                val want = feature in on
+                if (sw.isChecked != want) sw.isChecked = want
+            }
+            // Only show targets for the things being tracked.
+            with(binding) {
+                tilGLow.isVisible = Feature.GLUCOSE in on
+                tilGHigh.isVisible = Feature.GLUCOSE in on
+                tilSysHigh.isVisible = Feature.BLOOD_PRESSURE in on
+                tilDiaHigh.isVisible = Feature.BLOOD_PRESSURE in on
+                tilSysLow.isVisible = Feature.BLOOD_PRESSURE in on
+                tilDiaLow.isVisible = Feature.BLOOD_PRESSURE in on
+                tilA1cHigh.isVisible = Feature.HBA1C in on
+            }
+        }
+
         collectWhileStarted(vm.syncInfo) { sync ->
             binding.tvSyncStatus.text = when {
                 sync.status == SyncStatus.SYNCING -> "Syncing…"
@@ -110,6 +140,13 @@ class SettingsFragment : BindingFragment<FragmentSettingsBinding>() {
                 if (sync.lastSync == 0L) "Never synced" else "Last sync: ${Dates.dateTime(sync.lastSync)}"
         }
     }
+
+    private fun featureSwitches(): List<Pair<Feature, MaterialSwitch>> = listOf(
+        Feature.GLUCOSE to binding.switchGlucose,
+        Feature.HBA1C to binding.switchHba1c,
+        Feature.BLOOD_PRESSURE to binding.switchBp,
+        Feature.ACTIVITY to binding.switchActivity,
+    )
 
     private fun showLogoutDialog() {
         val pending = vm.syncInfo.value.pending

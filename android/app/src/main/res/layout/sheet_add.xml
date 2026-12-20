@@ -16,6 +16,7 @@
         android:textAppearance="@style/Text.ToolbarTitle" />
 
     <LinearLayout
+        android:id="@+id/rowAdd1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -94,6 +95,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/rowAdd2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
